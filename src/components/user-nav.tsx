@@ -18,11 +18,32 @@ import { useEffect, useState } from "react"
 
 export default function UserNav() {
   const [avatar, setAvatar] = useState("https://placehold.co/100x100.png");
+  const [name, setName] = useState("Stellar Ambassador");
 
   useEffect(() => {
     const savedAvatar = localStorage.getItem('user-avatar');
     if (savedAvatar) {
       setAvatar(savedAvatar);
+    }
+    const savedName = localStorage.getItem('user-name');
+    if(savedName) {
+      setName(savedName);
+    }
+
+    const handleStorageChange = () => {
+      const savedAvatar = localStorage.getItem('user-avatar');
+      if (savedAvatar) {
+        setAvatar(savedAvatar);
+      }
+      const savedName = localStorage.getItem('user-name');
+      if(savedName) {
+        setName(savedName);
+      }
+    }
+
+    window.addEventListener('profile-updated', handleStorageChange)
+    return () => {
+        window.removeEventListener('profile-updated', handleStorageChange)
     }
   }, []);
 
@@ -39,7 +60,7 @@ export default function UserNav() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">Stellar Ambassador</p>
+            <p className="text-sm font-medium leading-none">{name}</p>
             <p className="text-xs leading-none text-muted-foreground">
               ambassador@stellar.org
             </p>

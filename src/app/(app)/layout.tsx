@@ -52,11 +52,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [helpInput, setHelpInput] = React.useState('');
   const [isBotLoading, setBotLoading] = React.useState(false);
   const { toast } = useToast();
-  // A key to force-rerender the UserNav when the profile is updated.
   const [userNavKey, setUserNavKey] = React.useState(0);
   
   React.useEffect(() => {
-    // Simulate app loading
     const timer = setTimeout(() => {
       setLoading(false);
     }, 1500); 
