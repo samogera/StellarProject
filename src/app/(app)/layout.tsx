@@ -44,7 +44,7 @@ interface Message {
     text: string;
 }
 
-const notifications = [
+const initialNotifications = [
     { title: "New Badge Unlocked!", description: "You've earned the 'First Event' badge.", time: "2m ago" },
     { title: "Mentorship Reminder", description: "Your session with Grace M. is tomorrow at 10 AM.", time: "1h ago" },
     { title: "Points Redeemed", description: "You successfully redeemed 5,000 points for a T-Shirt.", time: "1d ago" },
@@ -62,6 +62,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [isBotLoading, setBotLoading] = React.useState(false);
   const { toast } = useToast();
   const [userNavKey, setUserNavKey] = React.useState(0);
+  const [notifications, setNotifications] = React.useState(initialNotifications);
   
   React.useEffect(() => {
     const timer = setTimeout(() => {
@@ -154,26 +155,32 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="icon" className="relative">
                             <Bell className="h-5 w-5" />
-                            <Badge className="absolute -top-1 -right-1 h-4 w-4 justify-center p-0">{notifications.length}</Badge>
+                            {notifications.length > 0 && <Badge className="absolute -top-1 -right-1 h-4 w-4 justify-center p-0">{notifications.length}</Badge>}
                             <span className="sr-only">Notifications</span>
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent className="w-80" align="end">
                         <DropdownMenuLabel>Notifications</DropdownMenuLabel>
                         <DropdownMenuSeparator />
-                        <DropdownMenuGroup className="overflow-y-auto max-h-80">
-                            {notifications.map((n, i) => (
-                                <DropdownMenuItem key={i} className="flex-col items-start gap-1">
-                                    <p className="font-medium">{n.title}</p>
-                                    <p className="text-xs text-muted-foreground">{n.description}</p>
-                                    <p className="text-xs text-muted-foreground self-end">{n.time}</p>
-                                </DropdownMenuItem>
-                            ))}
-                        </DropdownMenuGroup>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem className="justify-center">
-                            Mark all as read
-                        </DropdownMenuItem>
+                        {notifications.length > 0 ? (
+                           <>
+                             <DropdownMenuGroup className="overflow-y-auto max-h-80">
+                                {notifications.map((n, i) => (
+                                    <DropdownMenuItem key={i} className="flex-col items-start gap-1">
+                                        <p className="font-medium">{n.title}</p>
+                                        <p className="text-xs text-muted-foreground">{n.description}</p>
+                                        <p className="text-xs text-muted-foreground self-end">{n.time}</p>
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuGroup>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem className="justify-center" onClick={() => setNotifications([])}>
+                                Mark all as read
+                            </DropdownMenuItem>
+                           </>
+                        ) : (
+                            <p className="p-4 text-sm text-center text-muted-foreground">No new notifications</p>
+                        )}
                     </DropdownMenuContent>
                 </DropdownMenu>
                 <UserNav key={userNavKey} />

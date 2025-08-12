@@ -1,3 +1,6 @@
+
+'use client'
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -5,10 +8,27 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { generateLeaderboardData } from "@/lib/mock-data";
 import { MessageSquare, Star } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
-const mentors = generateLeaderboardData(10);
+const mentorsData = generateLeaderboardData(10);
 
 export default function MentorshipPage() {
+    const [userAvatar, setUserAvatar] = useState('https://api.dicebear.com/8.x/lorelei/svg?seed=You');
+    
+    useEffect(() => {
+        const savedAvatar = localStorage.getItem('user-avatar');
+        if (savedAvatar) {
+            setUserAvatar(savedAvatar);
+        }
+    }, []);
+
+    const getAvatarUrl = (user: (typeof mentorsData)[0]) => {
+        if (user.name === 'You') {
+          return userAvatar;
+        }
+        return `https://api.dicebear.com/8.x/lorelei/svg?seed=${user.avatarSeed}`;
+    }
+
   return (
     <div className="space-y-8">
       <div className="space-y-2">
@@ -17,12 +37,12 @@ export default function MentorshipPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {mentors.map(mentor => (
+        {mentorsData.map(mentor => (
             <Card key={mentor.id} className="flex flex-col">
                 <CardHeader>
                     <div className="flex items-start gap-4">
                         <Avatar className="h-20 w-20 border-4 border-background ring-2 ring-primary">
-                            <AvatarImage src={`https://api.dicebear.com/8.x/lorelei/svg?seed=${mentor.avatarSeed}`} data-ai-hint={mentor.avatar} />
+                            <AvatarImage src={getAvatarUrl(mentor)} data-ai-hint={mentor.avatar} />
                             <AvatarFallback>{mentor.name.slice(0,2)}</AvatarFallback>
                         </Avatar>
                         <div className="space-y-1">
