@@ -2,7 +2,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Calendar, LayoutDashboard, Sparkles, Trophy, UserPlus, HelpCircle, FileDown, User, Bot, Loader2 } from 'lucide-react';
+import { Calendar, LayoutDashboard, Sparkles, Trophy, UserPlus, HelpCircle, FileDown, User, Bot, Loader2, HeartHandshake } from 'lucide-react';
 
 import {
   SidebarProvider,
@@ -28,6 +28,7 @@ const menuItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/referrals', label: 'Referrals', icon: UserPlus },
   { href: '/events', label: 'Events', icon: Calendar },
+  { href: '/mentorship', label: 'Mentorship', icon: HeartHandshake },
   { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   { href: '/opportunities', label: 'Opportunities', icon: Sparkles },
   { href: '/resources', label: 'Resources', icon: FileDown },
