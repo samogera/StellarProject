@@ -4,7 +4,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Calendar, Award, UserPlus, Mic, PlusCircle } from "lucide-react";
+import { Calendar, Award, UserPlus, Mic, PlusCircle, Star, TrendingUp } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
@@ -68,11 +68,11 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
+      <div className="grid gap-6 md:grid-cols-3">
+        <Card className="md:col-span-2">
           <CardHeader>
             <CardTitle>Quarterly Goals</CardTitle>
-            <CardDescription>Your progress towards Q3 goals.</CardDescription>
+            <CardDescription>Your progress towards Q3 goals set by the admin.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-1">
@@ -91,28 +91,27 @@ export default function DashboardPage() {
             </div>
             <div className="space-y-1">
               <div className="flex justify-between text-sm">
-                <span>Content Creation</span>
-                <span>5 / 10</span>
+                <span>Mentorship Sessions</span>
+                <span>4 / 5</span>
               </div>
-              <Progress value={50} />
+              <Progress value={80} />
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-            <CardDescription>Get started with your next contribution.</CardDescription>
+            <CardTitle>Progress to Next Level</CardTitle>
+            <CardDescription>You're on your way to Community Hero!</CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-4">
-            <Button size="lg">
-              <UserPlus className="mr-2" /> Invite a new Ambassador
-            </Button>
-            <Button size="lg" variant="secondary">
-              <PlusCircle className="mr-2" /> Propose a New Event
-            </Button>
-            <Button size="lg" variant="secondary">
-              <Calendar className="mr-2" /> Request a Mentor Session
-            </Button>
+          <CardContent className="flex flex-col items-center justify-center gap-3 text-center h-full">
+            <div className="relative">
+                <Progress value={25} className="h-2" />
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+                    <Star className="h-8 w-8 text-accent fill-accent" />
+                </div>
+            </div>
+            <p className="text-sm font-semibold">12,500 / 20,000 PTS</p>
+            <p className="text-xs text-muted-foreground">7,500 points to the next level.</p>
           </CardContent>
         </Card>
       </div>
