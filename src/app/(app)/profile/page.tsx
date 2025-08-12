@@ -92,9 +92,14 @@ export default function ProfilePage() {
                   placeholder="Add a new skill" 
                   value={newSkill}
                   onChange={(e) => setNewSkill(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleAddSkill()}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddSkill();
+                    }
+                  }}
                 />
-               <Button onClick={handleAddSkill} size="icon">
+               <Button onClick={handleAddSkill} size="icon" type="button">
                   <Plus className="h-4 w-4" />
                   <span className="sr-only">Add Skill</span>
                </Button>
