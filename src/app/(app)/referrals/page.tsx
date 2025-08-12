@@ -1,3 +1,4 @@
+
 'use client';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +11,7 @@ import { useEffect, useState } from "react";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
 
 interface Referral {
   id: string;
@@ -23,6 +25,7 @@ interface Referral {
 export default function ReferralsPage() {
   const [referrals, setReferrals] = useState<Referral[]>([]);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     const fetchReferrals = async () => {
@@ -35,14 +38,26 @@ export default function ReferralsPage() {
         setReferrals(referralsData);
       } catch (error) {
         console.error("Error fetching referrals: ", error);
-        // Handle error fetching data, maybe show a toast notification
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Could not fetch referral data.",
+        });
       } finally {
         setLoading(false);
       }
     };
 
     fetchReferrals();
-  }, []);
+  }, [toast]);
+
+  const copyReferralLink = () => {
+    navigator.clipboard.writeText("https://stellar-leap.com/join?ref=ambassador123");
+    toast({
+      title: "Copied!",
+      description: "Referral link copied to clipboard.",
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -59,7 +74,7 @@ export default function ReferralsPage() {
           <CardContent>
             <div className="flex gap-2">
               <Input readOnly value="https://stellar-leap.com/join?ref=ambassador123" />
-              <Button variant="outline" size="icon">
+              <Button variant="outline" size="icon" onClick={copyReferralLink}>
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
@@ -71,7 +86,7 @@ export default function ReferralsPage() {
           </CardHeader>
           <CardContent className="flex justify-center items-center">
              <div className="p-4 bg-white rounded-lg shadow-md">
-                <Image src="https://placehold.co/150x150.png" width={150} height={150} alt="Referral QR Code" data-ai-hint="qr code" />
+                <Image src="https://api.dicebear.com/8.x/qr-code/svg?data=https://stellar-leap.com/join?ref=ambassador123" width={150} height={150} alt="Referral QR Code" data-ai-hint="qr code" />
              </div>
           </CardContent>
         </Card>
