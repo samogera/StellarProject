@@ -52,6 +52,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [helpInput, setHelpInput] = React.useState('');
   const [isBotLoading, setBotLoading] = React.useState(false);
   const { toast } = useToast();
+  // A key to force-rerender the UserNav when the profile is updated.
+  const [userNavKey, setUserNavKey] = React.useState(0);
   
   React.useEffect(() => {
     // Simulate app loading
@@ -59,7 +61,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       setLoading(false);
     }, 1500); 
 
-    return () => clearTimeout(timer);
+    const handleProfileUpdate = () => {
+        setUserNavKey(prev => prev + 1);
+    };
+    window.addEventListener('profile-updated', handleProfileUpdate);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('profile-updated', handleProfileUpdate);
+    };
   }, []);
 
   const getPageTitle = () => {
@@ -133,7 +143,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     <HelpCircle className="h-5 w-5" />
                     <span className="sr-only">AI Help</span>
                 </Button>
-                <UserNav />
+                <UserNav key={userNavKey} />
             </div>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8 bg-muted/30">

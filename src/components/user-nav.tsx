@@ -1,3 +1,4 @@
+
 'use client'
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -13,14 +14,24 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { LogOut, User, Settings } from "lucide-react"
 import Link from "next/link"
+import { useEffect, useState } from "react"
 
 export default function UserNav() {
+  const [avatar, setAvatar] = useState("https://placehold.co/100x100.png");
+
+  useEffect(() => {
+    const savedAvatar = localStorage.getItem('user-avatar');
+    if (savedAvatar) {
+      setAvatar(savedAvatar);
+    }
+  }, []);
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-9 w-9 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src="https://placehold.co/100x100.png" alt="@ambassador" data-ai-hint="female developer" />
+            <AvatarImage src={avatar} alt="@ambassador" data-ai-hint="female developer" />
             <AvatarFallback>SL</AvatarFallback>
           </Avatar>
         </Button>

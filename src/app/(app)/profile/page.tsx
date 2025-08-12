@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Camera, Plus, X } from "lucide-react";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function ProfilePage() {
@@ -23,6 +23,13 @@ export default function ProfilePage() {
 
   const { toast } = useToast();
 
+  useEffect(() => {
+    const savedAvatar = localStorage.getItem('user-avatar');
+    if (savedAvatar) {
+      setAvatarPreview(savedAvatar);
+    }
+  }, []);
+
   const handleAddSkill = () => {
     if (newSkill.trim() && !skills.includes(newSkill.trim())) {
       setSkills([...skills, newSkill.trim()]);
@@ -35,12 +42,20 @@ export default function ProfilePage() {
   };
   
   const handleSaveChanges = () => {
-    // In a real app, you'd upload avatarFile if it exists, 
-    // then save the name, bio, skills, and new avatar URL to Firestore.
+    // In a real app, you'd upload avatarFile if it exists to a cloud storage,
+    // get the URL, then save the name, bio, skills, and new avatar URL to Firestore.
+    // Here, we'll simulate this by saving the avatar to local storage.
+    if (avatarPreview) {
+      localStorage.setItem('user-avatar', avatarPreview);
+    }
+    
     toast({
       title: "Profile Updated!",
       description: "Your changes have been saved successfully.",
     });
+
+    // Dispatch an event to notify other components (like the UserNav) to update
+    window.dispatchEvent(new Event('profile-updated'));
   };
 
   const handleAvatarChange = (event: React.ChangeEvent<HTMLInputElement>) => {
