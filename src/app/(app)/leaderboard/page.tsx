@@ -1,8 +1,14 @@
+
+'use client';
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Crown, Trophy } from "lucide-react";
+import { Crown, Trophy, Search } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const generateLeaderboardData = (count: number) => {
   const data = [];
@@ -15,33 +21,65 @@ const generateLeaderboardData = (count: number) => {
   ];
   const firstNames = ['Aria', 'Leo', 'Zoe', 'Max', 'Mia', 'Kai', 'Eva', 'Eli', 'Noa', 'Ian'];
   const lastInitials = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T'];
+  const countries = ['Kenya', 'Nigeria', 'South Africa', 'Ghana', 'Egypt', 'Tanzania'];
+  const allSkills = ['DeFi', 'Soroban', 'Community', 'Events', 'Stellar Core', 'Marketing', 'Content', 'Go', 'Rust', 'JS'];
 
   for (let i = 1; i <= count; i++) {
     const points = Math.floor(30000 * Math.exp(-i / 40) + 1000 * Math.random());
     const level = levels.find(l => points >= l.min)?.name || 'Newcomer';
     
+    // Assign 1 to 3 random skills
+    const numSkills = Math.floor(Math.random() * 3) + 1;
+    const userSkills = [...allSkills].sort(() => 0.5 - Math.random()).slice(0, numSkills);
+    
     if (i === 5) {
-         data.push({ rank: 5, name: 'You', points: 12500, level: 'Mentor Star', avatar: 'user avatar' });
+         data.push({ 
+             rank: 5, 
+             name: 'You', 
+             points: 12500, 
+             level: 'Mentor Star', 
+             avatar: 'user avatar',
+             country: 'Kenya',
+             skills: ['DeFi', 'Soroban', 'Community Building']
+        });
          continue;
     }
 
     const name = `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastInitials[Math.floor(Math.random() * lastInitials.length)]}.`;
+    const country = countries[Math.floor(Math.random() * countries.length)];
 
     data.push({
       rank: i,
       name: name,
       points: points,
       level: level,
-      avatar: `person ${i}`
+      avatar: `person ${i}`,
+      country: country,
+      skills: userSkills
     });
   }
   return data;
 };
 
+const allUsers = generateLeaderboardData(100);
+const allLevels = ['All', ...new Set(allUsers.map(u => u.level))];
+const allCountries = ['All', ...new Set(allUsers.map(u => u.country))];
 
-const leaderboardData = generateLeaderboardData(100);
 
 export default function LeaderboardPage() {
+    const [levelFilter, setLevelFilter] = useState('All');
+    const [countryFilter, setCountryFilter] = useState('All');
+    const [skillSearch, setSkillSearch] = useState('');
+
+    const filteredLeaderboard = useMemo(() => {
+        return allUsers.filter(user => {
+            const levelMatch = levelFilter === 'All' || user.level === levelFilter;
+            const countryMatch = countryFilter === 'All' || user.country === countryFilter;
+            const skillMatch = skillSearch === '' || user.skills.some(skill => skill.toLowerCase().includes(skillSearch.toLowerCase()));
+            return levelMatch && countryMatch && skillMatch;
+        });
+    }, [levelFilter, countryFilter, skillSearch]);
+
   return (
     <div className="space-y-6">
       <div className="space-y-2">
@@ -50,7 +88,7 @@ export default function LeaderboardPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        {leaderboardData.slice(0, 3).map(user => (
+        {allUsers.slice(0, 3).map(user => (
           <Card key={user.rank} className={`relative ${user.rank === 1 ? 'border-accent shadow-lg' : ''}`}>
             {user.rank === 1 && <Crown className="absolute -top-3 -right-3 h-8 w-8 text-accent rotate-12" />}
             <CardContent className="pt-6 flex flex-col items-center gap-2">
@@ -69,7 +107,34 @@ export default function LeaderboardPage() {
       <Card>
         <CardHeader>
             <CardTitle>All Rankings</CardTitle>
-            <CardDescription>Filtered by All-Time.</CardDescription>
+            <CardDescription>Filter by level, country, or search by skills.</CardDescription>
+            <div className="flex flex-col gap-4 pt-4 sm:flex-row">
+                <div className="relative sm:w-1/3">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input 
+                        placeholder="Search by skill..." 
+                        className="pl-9"
+                        value={skillSearch}
+                        onChange={(e) => setSkillSearch(e.target.value)}
+                    />
+                </div>
+                 <Select value={levelFilter} onValueChange={setLevelFilter}>
+                    <SelectTrigger className="sm:w-1/3">
+                        <SelectValue placeholder="Filter by level" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {allLevels.map(level => <SelectItem key={level} value={level}>{level}</SelectItem>)}
+                    </SelectContent>
+                </Select>
+                <Select value={countryFilter} onValueChange={setCountryFilter}>
+                    <SelectTrigger className="sm:w-1/3">
+                        <SelectValue placeholder="Filter by country" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {allCountries.map(country => <SelectItem key={country} value={country}>{country}</SelectItem>)}
+                    </SelectContent>
+                </Select>
+            </div>
         </CardHeader>
         <CardContent>
           <Table>
@@ -82,7 +147,7 @@ export default function LeaderboardPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {leaderboardData.map((user) => (
+              {filteredLeaderboard.map((user, index) => (
                 <TableRow key={user.rank} className={user.name === 'You' ? 'bg-accent/20' : ''}>
                   <TableCell className="font-bold text-lg">{user.rank}</TableCell>
                   <TableCell>
