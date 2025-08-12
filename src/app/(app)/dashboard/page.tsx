@@ -1,14 +1,27 @@
+
+'use client';
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Calendar, Award, UserPlus, Mic, PlusCircle } from "lucide-react";
 import Image from "next/image";
+import { useEffect, useState } from "react";
 
 export default function DashboardPage() {
+  const [name, setName] = useState('Ambassador');
+
+  useEffect(() => {
+    const savedName = localStorage.getItem('user-name');
+    if (savedName) {
+      setName(savedName);
+    }
+  }, []);
+
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Welcome, Ambassador!</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Welcome, {name}!</h1>
         <p className="text-muted-foreground">Here's your progress and what's happening in the Stellar community.</p>
       </div>
 
