@@ -4,8 +4,9 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Calendar, Award, UserPlus, Mic, PlusCircle, Star, TrendingUp } from "lucide-react";
+import { Calendar, Award, UserPlus, Mic, Star, HeartHandshake, ArrowRight } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 export default function DashboardPage() {
@@ -100,42 +101,93 @@ export default function DashboardPage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Progress to Next Level</CardTitle>
-            <CardDescription>You're on your way to Community Hero!</CardDescription>
+            <CardTitle>Quick Actions</CardTitle>
+            <CardDescription>Engage with the community.</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col items-center justify-center gap-3 text-center h-full">
-            <div className="relative">
-                <Progress value={25} className="h-2" />
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
-                    <Star className="h-8 w-8 text-accent fill-accent" />
-                </div>
-            </div>
-            <p className="text-sm font-semibold">12,500 / 20,000 PTS</p>
-            <p className="text-xs text-muted-foreground">7,500 points to the next level.</p>
+          <CardContent className="grid gap-3">
+             <Button asChild variant="outline">
+                <Link href="/referrals">
+                    <UserPlus className="mr-2" />
+                    Invite a Member
+                </Link>
+             </Button>
+             <Button asChild>
+                <Link href="/events">
+                    <Calendar className="mr-2" />
+                    Propose an Event
+                </Link>
+             </Button>
+              <Button asChild variant="secondary">
+                  <Link href="/mentorship">
+                    <HeartHandshake className="mr-2" />
+                    Request a Mentor Session
+                  </Link>
+              </Button>
           </CardContent>
         </Card>
       </div>
-
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight mb-4">Badge Unlocks</h2>
-        <div className="flex gap-4 overflow-x-auto pb-4">
-            {[
-                { name: 'Community Starter', image: 'community handshake' },
-                { name: 'First Event', image: 'event launch' },
-                { name: 'Recruiter', image: 'team growth' },
-                { name: 'Mentor Star', image: 'galaxy star' },
-                { name: 'Community Hero', image: 'superhero shield', locked: true },
-            ].map((badge) => (
-                <div key={badge.name} className="flex flex-col items-center gap-2 flex-shrink-0 w-32">
-                    <div className={`relative rounded-full bg-muted p-2 border-4 ${badge.locked ? 'border-dashed border-muted-foreground/50' : 'border-accent'}`}>
-                        <Image src={`https://placehold.co/100x100.png`} width={80} height={80} alt={badge.name} className={`rounded-full ${badge.locked ? 'opacity-50 grayscale' : ''}`} data-ai-hint={badge.image} />
-                         {badge.locked && <div className="absolute inset-0 bg-background/50 rounded-full flex items-center justify-center" />}
+      
+       <div className="grid gap-6 md:grid-cols-2">
+           <Card>
+              <CardHeader>
+                <CardTitle>Progress to Next Level</CardTitle>
+                <CardDescription>You're on your way to Community Hero!</CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col items-center justify-center gap-3 text-center h-full">
+                <div className="relative w-48 h-48">
+                    <svg className="w-full h-full" viewBox="0 0 36 36">
+                        <path
+                            className="text-muted"
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="3"
+                        />
+                        <path
+                            className="text-primary"
+                            strokeDasharray="62, 100"
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="3"
+                        />
+                    </svg>
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+                        <Star className="h-12 w-12 text-accent fill-accent" />
                     </div>
-                    <span className="text-sm font-medium text-center">{badge.name}</span>
                 </div>
-            ))}
+                <p className="text-2xl font-semibold">12,500 / 20,000 PTS</p>
+                <p className="text-sm text-muted-foreground">7,500 points to the next level.</p>
+                <Button asChild>
+                    <Link href="/leaderboard">View Leaderboard <ArrowRight className="ml-2" /></Link>
+                </Button>
+              </CardContent>
+            </Card>
+            <div>
+                <h2 className="text-2xl font-bold tracking-tight mb-4">Badge Unlocks</h2>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                    {[
+                        { name: 'Community Starter', image: 'community handshake' },
+                        { name: 'First Event', image: 'event launch' },
+                        { name: 'Recruiter', image: 'team growth' },
+                        { name: 'Mentor Star', image: 'galaxy star' },
+                        { name: 'Community Hero', image: 'superhero shield', locked: true },
+                        { name: 'DeFi Expert', image: 'crypto currency', locked: true },
+                        { name: 'Soroban Scholar', image: 'graduation cap', locked: true },
+                        { name: 'Top Ambassador', image: 'gold medal', locked: true },
+                    ].map((badge) => (
+                        <div key={badge.name} className="flex flex-col items-center gap-2 text-center">
+                            <div className={`relative rounded-full bg-muted p-2 border-4 ${badge.locked ? 'border-dashed border-muted-foreground/50' : 'border-accent animate-pulse'}`}>
+                                <Image src={`https://placehold.co/100x100.png`} width={80} height={80} alt={badge.name} className={`rounded-full ${badge.locked ? 'opacity-50 grayscale' : ''}`} data-ai-hint={badge.image} />
+                                 {badge.locked && <div className="absolute inset-0 bg-background/50 rounded-full flex items-center justify-center" />}
+                            </div>
+                            <span className="text-sm font-medium">{badge.name}</span>
+                        </div>
+                    ))}
+                </div>
+              </div>
         </div>
-      </div>
+
     </div>
   );
 }

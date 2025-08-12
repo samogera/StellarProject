@@ -3,9 +3,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { MessageSquare, Star } from "lucide-react";
+import Link from "next/link";
 
 const mentors = [
   {
+    id: 'grace-m',
     name: 'Grace M.',
     title: 'Top Ambassador, DeFi Specialist',
     avatar: 'professional woman',
@@ -13,6 +15,7 @@ const mentors = [
     bio: 'Grace is a DeFi expert with over 3 years of experience building on Stellar. She loves helping newcomers navigate the ecosystem.'
   },
   {
+    id: 'john-d',
     name: 'John D.',
     title: 'Top Ambassador, Core Developer',
     avatar: 'professional man',
@@ -20,6 +23,7 @@ const mentors = [
     bio: 'John is a core contributor to the Stellar protocol. He enjoys mentoring developers on complex technical topics.'
   },
   {
+    id: 'alice-w',
     name: 'Alice W.',
     title: 'Event Organizer, Marketing Guru',
     avatar: 'woman portrait',
@@ -27,6 +31,7 @@ const mentors = [
     bio: 'Alice has organized some of the largest Stellar meetups in East Africa. She can help you create and promote amazing events.'
   },
     {
+    id: 'sam-k',
     name: 'Sam K.',
     title: 'Community Moderator, Content Creator',
     avatar: 'person smiling',
@@ -71,9 +76,11 @@ export default function MentorshipPage() {
                     <p className="text-sm text-muted-foreground">{mentor.bio}</p>
                 </CardContent>
                 <CardFooter>
-                    <Button className="w-full">
-                        <MessageSquare className="mr-2 h-4 w-4" />
-                        Request a Session
+                    <Button asChild className="w-full">
+                        <Link href={`/mentorship/${mentor.id}`}>
+                            <MessageSquare className="mr-2 h-4 w-4" />
+                            Request a Session
+                        </Link>
                     </Button>
                 </CardFooter>
             </Card>
