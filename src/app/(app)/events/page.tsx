@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from "@/components/ui/button";
@@ -6,14 +7,20 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import Image from "next/image";
 import { MapPin, Calendar, Users } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { db } from "@/lib/firebase";
+import { addDoc, collection, getDocs, serverTimestamp } from "firebase/firestore";
+import { Skeleton } from "@/components/ui/skeleton";
 
-const upcomingEvents = [
-  { title: 'Stellar Meetup Nairobi', date: 'October 28, 2024', location: 'iHub, Nairobi', attendees: 75, image: 'tech conference' },
-  { title: 'Soroban Workshop Online', date: 'November 5, 2024', location: 'Online', attendees: 150, image: 'developer coding' },
-  { title: 'University Blockchain Fair', date: 'November 12, 2024', location: 'UoN, Nairobi', attendees: 200, image: 'students lecture' },
-];
+interface Event {
+  id: string;
+  title: string;
+  date: string;
+  location: string;
+  attendees: number;
+  image: string;
+}
 
 export default function EventsPage() {
   const [title, setTitle] = useState('');
@@ -21,26 +28,79 @@ export default function EventsPage() {
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');
   const [location, setLocation] = useState('');
+  const [isSubmitting, setSubmitting] = useState(false);
   const { toast } = useToast();
 
-  const handleProposalSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // In a real app, you'd send this data to a backend (e.g., Firestore)
-    // for admin approval.
-    const proposal = { title, description, date, time, location };
-    console.log('Event Proposal Submitted:', proposal);
-    
-    toast({
-      title: "Event Proposal Submitted!",
-      description: "Your event has been sent to the organizers for approval.",
-    });
+  const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([]);
+  const [loading, setLoading] = useState(true);
 
-    // Reset form
-    setTitle('');
-    setDescription('');
-    setDate('');
-    setTime('');
-    setLocation('');
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const querySnapshot = await getDocs(collection(db, "events"));
+        const eventsData = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        } as Event));
+        setUpcomingEvents(eventsData);
+      } catch (error) {
+        console.error("Error fetching events: ", error);
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Could not fetch upcoming events.",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchEvents();
+  }, [toast]);
+
+  const handleProposalSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title || !description || !date || !time || !location) {
+      toast({
+        variant: "destructive",
+        title: "Missing Information",
+        description: "Please fill out all fields to submit a proposal.",
+      });
+      return;
+    }
+    setSubmitting(true);
+    
+    try {
+      await addDoc(collection(db, "eventProposals"), {
+        title,
+        description,
+        eventDate: date,
+        eventTime: time,
+        location,
+        submittedAt: serverTimestamp(),
+        status: 'pending'
+      });
+      
+      toast({
+        title: "Event Proposal Submitted!",
+        description: "Your event has been sent to the organizers for approval.",
+      });
+
+      // Reset form
+      setTitle('');
+      setDescription('');
+      setDate('');
+      setTime('');
+      setLocation('');
+    } catch (error) {
+      console.error("Error submitting proposal: ", error);
+      toast({
+        variant: "destructive",
+        title: "Submission Failed",
+        description: "There was an error submitting your proposal. Please try again.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -106,7 +166,9 @@ export default function EventsPage() {
                     required
                   />
                 </div>
-                <Button type="submit" className="w-full">Submit for Approval</Button>
+                <Button type="submit" className="w-full" disabled={isSubmitting}>
+                  {isSubmitting ? 'Submitting...' : 'Submit for Approval'}
+                </Button>
               </CardContent>
             </Card>
           </form>
@@ -115,34 +177,56 @@ export default function EventsPage() {
         <div className="lg:col-span-2">
             <h2 className="text-2xl font-bold tracking-tight mb-4">Upcoming Events</h2>
             <div className="grid gap-6">
-                {upcomingEvents.map(event => (
-                    <Card key={event.title} className="overflow-hidden">
-                        <div className="flex flex-col sm:flex-row">
-                            <div className="sm:w-1/3 bg-muted">
-                                <Image src={`https://placehold.co/400x300.png`} width={400} height={300} alt={event.title} className="object-cover h-full w-full" data-ai-hint={event.image} />
-                            </div>
-                            <div className="flex-1">
-                                <CardHeader>
-                                    <CardTitle>{event.title}</CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-3">
-                                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                        <Calendar className="h-4 w-4" />
-                                        <span>{event.date}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                        <MapPin className="h-4 w-4" />
-                                        <span>{event.location}</span>
-                                    </div>
-                                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                        <Users className="h-4 w-4" />
-                                        <span>{event.attendees} RSVPs</span>
-                                    </div>
-                                </CardContent>
-                            </div>
-                        </div>
+                {loading ? (
+                  Array.from({ length: 3 }).map((_, i) => (
+                    <Card key={i} className="overflow-hidden flex flex-col sm:flex-row">
+                      <div className="sm:w-1/3 bg-muted">
+                        <Skeleton className="h-full w-full aspect-[4/3]" />
+                      </div>
+                      <div className="flex-1 p-6 space-y-3">
+                        <Skeleton className="h-6 w-3/4" />
+                        <Skeleton className="h-4 w-1/2" />
+                        <Skeleton className="h-4 w-1/2" />
+                        <Skeleton className="h-4 w-1/3" />
+                      </div>
                     </Card>
-                ))}
+                  ))
+                ) : upcomingEvents.length > 0 ? (
+                    upcomingEvents.map(event => (
+                        <Card key={event.id} className="overflow-hidden">
+                            <div className="flex flex-col sm:flex-row">
+                                <div className="sm:w-1/3 bg-muted">
+                                    <Image src={`https://placehold.co/400x300.png`} width={400} height={300} alt={event.title} className="object-cover h-full w-full" data-ai-hint={event.image} />
+                                </div>
+                                <div className="flex-1">
+                                    <CardHeader>
+                                        <CardTitle>{event.title}</CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="space-y-3">
+                                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                            <Calendar className="h-4 w-4" />
+                                            <span>{event.date}</span>
+                                        </div>
+                                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                            <MapPin className="h-4 w-4" />
+                                            <span>{event.location}</span>
+                                        </div>
+                                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                            <Users className="h-4 w-4" />
+                                            <span>{event.attendees} RSVPs</span>
+                                        </div>
+                                    </CardContent>
+                                </div>
+                            </div>
+                        </Card>
+                    ))
+                ) : (
+                  <Card>
+                    <CardContent className="h-48 flex items-center justify-center">
+                      <p className="text-muted-foreground">No upcoming events found.</p>
+                    </CardContent>
+                  </Card>
+                )}
             </div>
         </div>
       </div>
