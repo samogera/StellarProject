@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster"
 import { ThemeProvider } from '@/components/theme-provider';
 
 export const metadata: Metadata = {
-  title: 'Stellar Leap',
+  title: 'Stellar Ambassador',
   description: 'Stellar East Africa Ambassador Platform',
 };
 

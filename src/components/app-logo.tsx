@@ -20,7 +20,7 @@ export default function AppLogo({ className }: { className?: string }) {
         <StellarIcon className="h-6 w-6" />
       </div>
       <h1 className="text-xl font-bold text-foreground group-data-[collapsible=icon]:hidden">
-        Stellar Leap
+        Stellar Ambassador
       </h1>
     </div>
   );

@@ -62,7 +62,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [isLoading, setLoading] = React.useState(true);
   const [isHelpOpen, setHelpOpen] = React.useState(false);
   const [helpMessages, setHelpMessages] = React.useState<Message[]>([
-    { role: 'bot', text: "Welcome to the Stellar Leap AI assistant! I can help you with questions about events, referrals, points, and more." }
+    { role: 'bot', text: "Welcome to the Stellar Ambassador AI assistant! I can help you with questions about events, referrals, points, and more." }
   ]);
   const [helpInput, setHelpInput] = React.useState('');
   const [isBotLoading, setBotLoading] = React.useState(false);
