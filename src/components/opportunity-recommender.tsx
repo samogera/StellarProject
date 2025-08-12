@@ -56,7 +56,7 @@ export default function OpportunityRecommender({ availableOpportunities }: Oppor
   }
 
   return (
-    <Card className="bg-background/80 border-dashed border-2">
+    <Card className="bg-background/80 border-dashed border-2 border-accent/50">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
             <Sparkles className="h-6 w-6 text-accent" />
