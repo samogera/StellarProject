@@ -26,8 +26,8 @@ export default function OpportunitiesPage() {
                         <Card key={op.title} className="flex flex-col">
                             <CardHeader>
                                 <CardTitle className="flex items-start gap-3">
-                                    <span className="p-2 bg-accent/20 rounded-lg mt-1">
-                                      <Sparkles className="h-5 w-5 text-accent-foreground" />
+                                    <span className="p-2 bg-yellow-400/20 rounded-lg mt-1">
+                                      <Sparkles className="h-5 w-5 text-yellow-500" />
                                     </span>
                                     {op.title}
                                 </CardTitle>

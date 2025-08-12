@@ -1,3 +1,4 @@
+'use client';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -5,16 +6,44 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Copy } from "lucide-react";
 import Image from "next/image";
+import { useEffect, useState } from "react";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { Skeleton } from "@/components/ui/skeleton";
 
-const referrals = [
-  { name: 'Alice M.', date: '2023-10-15', status: 'Verified', points: 100 },
-  { name: 'Bob K.', date: '2023-10-12', status: 'Verified', points: 100 },
-  { name: 'Charles O.', date: '2023-10-11', status: 'Pending', points: 0 },
-  { name: 'David P.', date: '2023-10-09', status: 'Verified', points: 100 },
-  { name: 'Eva L.', date: '2023-10-05', status: 'Verified', points: 100 },
-];
+interface Referral {
+  id: string;
+  name: string;
+  date: string;
+  status: 'Verified' | 'Pending';
+  points: number;
+}
+
 
 export default function ReferralsPage() {
+  const [referrals, setReferrals] = useState<Referral[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchReferrals = async () => {
+      try {
+        const querySnapshot = await getDocs(collection(db, "referrals"));
+        const referralsData = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        } as Referral));
+        setReferrals(referralsData);
+      } catch (error) {
+        console.error("Error fetching referrals: ", error);
+        // Handle error fetching data, maybe show a toast notification
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchReferrals();
+  }, []);
+
   return (
     <div className="space-y-6">
       <div className="space-y-2">
@@ -42,7 +71,7 @@ export default function ReferralsPage() {
           </CardHeader>
           <CardContent className="flex justify-center items-center">
              <div className="p-4 bg-white rounded-lg shadow-md">
-                <Image src="https://placehold.co/150x150.png" width={150} height={150} alt="Referral QR Code" data-ai-hint="referral qrcode" />
+                <Image src="https://placehold.co/150x150.png" width={150} height={150} alt="Referral QR Code" data-ai-hint="qr code" />
              </div>
           </CardContent>
         </Card>
@@ -64,16 +93,31 @@ export default function ReferralsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {referrals.map((referral) => (
-                <TableRow key={referral.name}>
-                  <TableCell className="font-medium">{referral.name}</TableCell>
-                  <TableCell>{referral.date}</TableCell>
-                  <TableCell>
-                    <Badge variant={referral.status === 'Verified' ? 'outline' : 'secondary'} className={referral.status === 'Verified' ? 'text-green-600 border-green-600' : ''}>{referral.status}</Badge>
-                  </TableCell>
-                  <TableCell className="text-right font-medium">{referral.points}</TableCell>
-                </TableRow>
-              ))}
+              {loading ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-20" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                    <TableCell className="text-right"><Skeleton className="h-5 w-12 ml-auto" /></TableCell>
+                  </TableRow>
+                ))
+              ) : referrals.length > 0 ? (
+                referrals.map((referral) => (
+                  <TableRow key={referral.id}>
+                    <TableCell className="font-medium">{referral.name}</TableCell>
+                    <TableCell>{referral.date}</TableCell>
+                    <TableCell>
+                      <Badge variant={referral.status === 'Verified' ? 'outline' : 'secondary'} className={referral.status === 'Verified' ? 'text-green-600 border-green-600' : ''}>{referral.status}</Badge>
+                    </TableCell>
+                    <TableCell className="text-right font-medium">{referral.points}</TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                 <TableRow>
+                    <TableCell colSpan={4} className="text-center h-24">No referrals found.</TableCell>
+                 </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>
