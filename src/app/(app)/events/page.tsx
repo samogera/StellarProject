@@ -1,9 +1,13 @@
+'use client';
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import Image from "next/image";
 import { MapPin, Calendar, Users } from "lucide-react";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 const upcomingEvents = [
   { title: 'Stellar Meetup Nairobi', date: 'October 28, 2024', location: 'iHub, Nairobi', attendees: 75, image: 'tech conference' },
@@ -12,7 +16,33 @@ const upcomingEvents = [
 ];
 
 export default function EventsPage() {
-  // Note: A real form would require a client component and state management.
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [date, setDate] = useState('');
+  const [time, setTime] = useState('');
+  const [location, setLocation] = useState('');
+  const { toast } = useToast();
+
+  const handleProposalSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // In a real app, you'd send this data to a backend (e.g., Firestore)
+    // for admin approval.
+    const proposal = { title, description, date, time, location };
+    console.log('Event Proposal Submitted:', proposal);
+    
+    toast({
+      title: "Event Proposal Submitted!",
+      description: "Your event has been sent to the organizers for approval.",
+    });
+
+    // Reset form
+    setTitle('');
+    setDescription('');
+    setDate('');
+    setTime('');
+    setLocation('');
+  };
+
   return (
     <div className="space-y-8">
       <div className="space-y-2">
@@ -22,37 +52,64 @@ export default function EventsPage() {
       
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="lg:col-span-1">
-          <Card>
-            <CardHeader>
-              <CardTitle>Propose an Event</CardTitle>
-              <CardDescription>Fill out the form to submit your event for approval.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Event Title</label>
-                <Input placeholder="e.g., Intro to Stellar" />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Description</label>
-                <Textarea placeholder="Describe the event goals, agenda, and target audience." />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                 <div className="space-y-2">
-                    <label className="text-sm font-medium">Date</label>
-                    <Input type="date" />
-                  </div>
+          <form onSubmit={handleProposalSubmit}>
+            <Card>
+              <CardHeader>
+                <CardTitle>Propose an Event</CardTitle>
+                <CardDescription>Fill out the form to submit your event for approval.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Event Title</label>
+                  <Input 
+                    placeholder="e.g., Intro to Stellar" 
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Description</label>
+                  <Textarea 
+                    placeholder="Describe the event goals, agenda, and target audience." 
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
                    <div className="space-y-2">
-                    <label className="text-sm font-medium">Time</label>
-                    <Input type="time" />
-                  </div>
-              </div>
-               <div className="space-y-2">
-                <label className="text-sm font-medium">Location / URL</label>
-                <Input placeholder="e.g., Online or Physical Address" />
-              </div>
-              <Button className="w-full">Submit for Approval</Button>
-            </CardContent>
-          </Card>
+                      <label className="text-sm font-medium">Date</label>
+                      <Input 
+                        type="date"
+                        value={date}
+                        onChange={(e) => setDate(e.target.value)}
+                        required
+                      />
+                    </div>
+                     <div className="space-y-2">
+                      <label className="text-sm font-medium">Time</label>
+                      <Input 
+                        type="time" 
+                        value={time}
+                        onChange={(e) => setTime(e.target.value)}
+                        required
+                      />
+                    </div>
+                </div>
+                 <div className="space-y-2">
+                  <label className="text-sm font-medium">Location / URL</label>
+                  <Input 
+                    placeholder="e.g., Online or Physical Address"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    required
+                  />
+                </div>
+                <Button type="submit" className="w-full">Submit for Approval</Button>
+              </CardContent>
+            </Card>
+          </form>
         </div>
         
         <div className="lg:col-span-2">
