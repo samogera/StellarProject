@@ -5,12 +5,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Crown, Trophy } from "lucide-react";
 
 const leaderboardData = [
-  { rank: 1, name: 'Grace M.', points: 25800, level: 'Community Hero', avatar: 'woman smiling' },
-  { rank: 2, name: 'John D.', points: 24100, level: 'Mentor Star', avatar: 'man portrait' },
-  { rank: 3, name: 'Sam K.', points: 23500, level: 'Mentor Star', avatar: 'person glasses' },
-  { rank: 4, name: 'Alice W.', points: 19800, level: 'Event Organizer', avatar: 'woman glasses' },
-  { rank: 5, name: 'You', points: 12500, level: 'Mentor Star', avatar: 'avatar person' },
-  { rank: 6, name: 'Ben O.', points: 11200, level: 'Event Organizer', avatar: 'man smiling' },
+  { rank: 1, name: 'Grace M.', points: 25800, level: 'Community Hero', avatar: 'professional woman' },
+  { rank: 2, name: 'John D.', points: 24100, level: 'Mentor Star', avatar: 'professional man' },
+  { rank: 3, name: 'Sam K.', points: 23500, level: 'Mentor Star', avatar: 'person smiling' },
+  { rank: 4, name: 'Alice W.', points: 19800, level: 'Event Organizer', avatar: 'woman portrait' },
+  { rank: 5, name: 'You', points: 12500, level: 'Mentor Star', avatar: 'user avatar' },
+  { rank: 6, name: 'Ben O.', points: 11200, level: 'Event Organizer', avatar: 'man headshot' },
 ];
 
 export default function LeaderboardPage() {

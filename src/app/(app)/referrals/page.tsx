@@ -42,7 +42,7 @@ export default function ReferralsPage() {
           </CardHeader>
           <CardContent className="flex justify-center items-center">
              <div className="p-4 bg-white rounded-lg shadow-md">
-                <Image src="https://placehold.co/150x150.png" width={150} height={150} alt="Referral QR Code" data-ai-hint="qr code" />
+                <Image src="https://placehold.co/150x150.png" width={150} height={150} alt="Referral QR Code" data-ai-hint="referral qrcode" />
              </div>
           </CardContent>
         </Card>

@@ -6,9 +6,9 @@ import Image from "next/image";
 import { MapPin, Calendar, Users } from "lucide-react";
 
 const upcomingEvents = [
-  { title: 'Stellar Meetup Nairobi', date: 'October 28, 2024', location: 'iHub, Nairobi', attendees: 75, image: 'conference meetup' },
-  { title: 'Soroban Workshop Online', date: 'November 5, 2024', location: 'Online', attendees: 150, image: 'laptop code' },
-  { title: 'University Blockchain Fair', date: 'November 12, 2024', location: 'UoN, Nairobi', attendees: 200, image: 'university students' },
+  { title: 'Stellar Meetup Nairobi', date: 'October 28, 2024', location: 'iHub, Nairobi', attendees: 75, image: 'tech conference' },
+  { title: 'Soroban Workshop Online', date: 'November 5, 2024', location: 'Online', attendees: 150, image: 'developer coding' },
+  { title: 'University Blockchain Fair', date: 'November 12, 2024', location: 'UoN, Nairobi', attendees: 200, image: 'students lecture' },
 ];
 
 export default function EventsPage() {

@@ -108,11 +108,11 @@ export default function DashboardPage() {
         <h2 className="text-2xl font-bold tracking-tight mb-4">Badge Unlocks</h2>
         <div className="flex gap-4 overflow-x-auto pb-4">
             {[
-                { name: 'Community Starter', image: 'badge award' },
-                { name: 'First Event', image: 'badge celebration' },
-                { name: 'Recruiter', image: 'badge users' },
-                { name: 'Mentor Star', image: 'badge star' },
-                { name: 'Community Hero', image: 'badge shield', locked: true },
+                { name: 'Community Starter', image: 'gold medal' },
+                { name: 'First Event', image: 'confetti celebration' },
+                { name: 'Recruiter', image: 'team handshake' },
+                { name: 'Mentor Star', image: 'glowing star' },
+                { name: 'Community Hero', image: 'gold shield', locked: true },
             ].map((badge) => (
                 <div key={badge.name} className="flex flex-col items-center gap-2 flex-shrink-0 w-32">
                     <div className={`relative rounded-full bg-muted p-2 border-4 ${badge.locked ? 'border-dashed border-muted-foreground/50' : 'border-accent'}`}>

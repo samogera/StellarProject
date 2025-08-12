@@ -1,21 +1,15 @@
 import { cn } from '@/lib/utils';
 
 const StellarIcon = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg 
-        xmlns="http://www.w3.org/2000/svg" 
-        width="24" 
-        height="24" 
-        viewBox="0 0 24 24" 
-        fill="none" 
-        stroke="currentColor" 
-        strokeWidth="2" 
-        strokeLinecap="round" 
-        strokeLinejoin="round"
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="currentColor"
         {...props}
     >
-        <path d="M12 2L9.5 9.5 2 12l7.5 2.5L12 22l2.5-7.5L22 12l-7.5-2.5L12 2z"/>
-        <path d="M12 2v20"/>
-        <path d="m2 12 20 0"/>
+        <path d="M12.336 2.328a1.5 1.5 0 0 0-2.672 0L0 20.999l11-3.667 13-3.665-11.664-18.67ZM0 20.999l11 2.334L24 21l-11-2.333L0 21Z" />
     </svg>
 )
 

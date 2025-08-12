@@ -4,12 +4,12 @@ import { Download, ExternalLink } from "lucide-react";
 import Image from "next/image";
 
 const resources = [
-  { title: 'Stellar Logo Pack', description: 'Official logos in various formats.', type: 'Assets', image: 'logo brand' },
-  { title: 'Event Banner Templates', description: 'Editable templates for your event banners.', type: 'Assets', image: 'design template' },
-  { title: 'Intro to Stellar Deck', description: 'Presentation slides for introducing Stellar.', type: 'Templates', image: 'presentation slides' },
-  { title: 'Soroban Tutorial Series', description: 'Video tutorials for learning Soroban.', type: 'Education', image: 'video play' },
-  { title: 'Event Hosting Guide', description: 'A complete toolkit for hosting successful events.', type: 'Toolkit', image: 'checklist guide' },
-  { title: 'Marketing Best Practices', description: 'Tips for promoting your events and content.', type: 'Education', image: 'marketing chart' },
+  { title: 'Stellar Logo Pack', description: 'Official logos in various formats.', type: 'Assets', image: 'brand assets' },
+  { title: 'Event Banner Templates', description: 'Editable templates for your event banners.', type: 'Assets', image: 'creative templates' },
+  { title: 'Intro to Stellar Deck', description: 'Presentation slides for introducing Stellar.', type: 'Templates', image: 'corporate presentation' },
+  { title: 'Soroban Tutorial Series', description: 'Video tutorials for learning Soroban.', type: 'Education', image: 'online course' },
+  { title: 'Event Hosting Guide', description: 'A complete toolkit for hosting successful events.', type: 'Toolkit', image: 'event planning' },
+  { title: 'Marketing Best Practices', description: 'Tips for promoting your events and content.', type: 'Education', image: 'digital marketing' },
 ];
 
 export default function ResourcesPage() {
