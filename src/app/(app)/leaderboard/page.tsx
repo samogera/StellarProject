@@ -28,7 +28,7 @@ export default function LeaderboardPage() {
             <CardContent className="pt-6 flex flex-col items-center gap-2">
                 <Trophy className={`h-8 w-8 ${user.rank === 1 ? 'text-accent' : user.rank === 2 ? 'text-muted-foreground/80' : 'text-amber-700/80' }`} />
                 <Avatar className="h-20 w-20 border-4 border-background ring-2 ring-border">
-                  <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint={user.avatar} />
+                  <AvatarImage src={`https://api.dicebear.com/8.x/lorelei/svg?seed=${user.name}`} data-ai-hint={user.avatar} />
                   <AvatarFallback>{user.name.slice(0,2)}</AvatarFallback>
                 </Avatar>
                 <p className="font-semibold text-lg">{user.name}</p>
@@ -60,7 +60,7 @@ export default function LeaderboardPage() {
                   <TableCell>
                     <div className="flex items-center gap-3">
                         <Avatar className="h-8 w-8">
-                            <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint={user.avatar} />
+                            <AvatarImage src={`https://api.dicebear.com/8.x/lorelei/svg?seed=${user.name}`} data-ai-hint={user.avatar} />
                             <AvatarFallback>{user.name.slice(0,2)}</AvatarFallback>
                         </Avatar>
                         <span className="font-medium">{user.name}</span>
