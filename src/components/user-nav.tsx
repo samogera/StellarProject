@@ -19,7 +19,7 @@ export default function UserNav() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-9 w-9 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src="https://placehold.co/100x100.png" alt="@ambassador" data-ai-hint="woman smiling" />
+            <AvatarImage src="https://placehold.co/100x100.png" alt="@ambassador" data-ai-hint="female developer" />
             <AvatarFallback>SL</AvatarFallback>
           </Avatar>
         </Button>
