@@ -4,14 +4,42 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Crown, Trophy } from "lucide-react";
 
-const leaderboardData = [
-  { rank: 1, name: 'Grace M.', points: 25800, level: 'Community Hero', avatar: 'professional woman' },
-  { rank: 2, name: 'John D.', points: 24100, level: 'Mentor Star', avatar: 'professional man' },
-  { rank: 3, name: 'Sam K.', points: 23500, level: 'Mentor Star', avatar: 'person smiling' },
-  { rank: 4, name: 'Alice W.', points: 19800, level: 'Event Organizer', avatar: 'woman portrait' },
-  { rank: 5, name: 'You', points: 12500, level: 'Mentor Star', avatar: 'user avatar' },
-  { rank: 6, name: 'Ben O.', points: 11200, level: 'Event Organizer', avatar: 'man headshot' },
-];
+const generateLeaderboardData = (count: number) => {
+  const data = [];
+  const levels = [
+    { name: 'Community Hero', min: 25000 },
+    { name: 'Mentor Star', min: 15000 },
+    { name: 'Event Organizer', min: 10000 },
+    { name: 'Recruiter', min: 5000 },
+    { name: 'Community Starter', min: 1000 },
+  ];
+  const firstNames = ['Aria', 'Leo', 'Zoe', 'Max', 'Mia', 'Kai', 'Eva', 'Eli', 'Noa', 'Ian'];
+  const lastInitials = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T'];
+
+  for (let i = 1; i <= count; i++) {
+    const points = Math.floor(30000 * Math.exp(-i / 40) + 1000 * Math.random());
+    const level = levels.find(l => points >= l.min)?.name || 'Newcomer';
+    
+    if (i === 5) {
+         data.push({ rank: 5, name: 'You', points: 12500, level: 'Mentor Star', avatar: 'user avatar' });
+         continue;
+    }
+
+    const name = `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastInitials[Math.floor(Math.random() * lastInitials.length)]}.`;
+
+    data.push({
+      rank: i,
+      name: name,
+      points: points,
+      level: level,
+      avatar: `person ${i}`
+    });
+  }
+  return data;
+};
+
+
+const leaderboardData = generateLeaderboardData(100);
 
 export default function LeaderboardPage() {
   return (
