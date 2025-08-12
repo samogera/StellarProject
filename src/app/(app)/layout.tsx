@@ -2,7 +2,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Calendar, LayoutDashboard, Sparkles, Trophy, UserPlus, HelpCircle, FileDown } from 'lucide-react';
+import { Calendar, LayoutDashboard, Sparkles, Trophy, UserPlus, HelpCircle, FileDown, User, Bot, Loader2 } from 'lucide-react';
 
 import {
   SidebarProvider,
@@ -20,6 +20,9 @@ import AppLogo from '@/components/app-logo';
 import UserNav from '@/components/user-nav';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
+import { askHelpBot } from '@/ai/flows/help-bot';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
 const menuItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -30,15 +33,49 @@ const menuItems = [
   { href: '/resources', label: 'Resources', icon: FileDown },
 ];
 
+interface Message {
+    role: 'user' | 'bot';
+    text: string;
+}
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [isHelpOpen, setHelpOpen] = React.useState(false);
+  const [helpMessages, setHelpMessages] = React.useState<Message[]>([
+    { role: 'bot', text: "Welcome to the Stellar Leap AI assistant! I can help you with questions about events, referrals, points, and more." }
+  ]);
+  const [helpInput, setHelpInput] = React.useState('');
+  const [isBotLoading, setBotLoading] = React.useState(false);
+  const { toast } = useToast();
 
   const getPageTitle = () => {
     const currentPath = pathname === '/' ? '/dashboard' : pathname;
     const currentItem = menuItems.find(item => currentPath.startsWith(item.href));
     return currentItem ? currentItem.label : 'Dashboard';
   };
+
+  const handleSendHelpMessage = async () => {
+    if (!helpInput.trim()) return;
+
+    const newMessages: Message[] = [...helpMessages, { role: 'user', text: helpInput }];
+    setHelpMessages(newMessages);
+    setHelpInput('');
+    setBotLoading(true);
+
+    try {
+        const result = await askHelpBot({ question: helpInput });
+        setHelpMessages([...newMessages, { role: 'bot', text: result.answer }]);
+    } catch (error) {
+        console.error("Error asking help bot:", error);
+        toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'Failed to get a response from the AI. Please try again.',
+        });
+    } finally {
+        setBotLoading(false);
+    }
+  }
   
   return (
     <SidebarProvider>
@@ -90,18 +127,43 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </DialogHeader>
           <div className="flex flex-col h-96">
             <div className="flex-1 p-4 bg-muted/50 rounded-lg space-y-4 overflow-y-auto">
-                <div className="flex items-start gap-3">
-                    <div className="p-2 rounded-full bg-primary text-primary-foreground">
-                        <Sparkles className="h-5 w-5" />
+                {helpMessages.map((msg, index) => (
+                    <div key={index} className={`flex items-start gap-3 ${msg.role === 'user' ? 'justify-end' : ''}`}>
+                       {msg.role === 'bot' && (
+                           <Avatar className="h-8 w-8 bg-primary text-primary-foreground">
+                               <AvatarFallback><Bot className="h-5 w-5" /></AvatarFallback>
+                           </Avatar>
+                       )}
+                       <div className={`rounded-lg p-3 max-w-[80%] ${msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-background'}`}>
+                           <p className="text-sm">{msg.text}</p>
+                       </div>
+                       {msg.role === 'user' && (
+                            <Avatar className="h-8 w-8">
+                                <AvatarFallback><User className="h-5 w-5" /></AvatarFallback>
+                            </Avatar>
+                       )}
+                   </div>
+                ))}
+                {isBotLoading && (
+                    <div className="flex items-start gap-3">
+                        <Avatar className="h-8 w-8 bg-primary text-primary-foreground">
+                            <AvatarFallback><Bot className="h-5 w-5" /></AvatarFallback>
+                        </Avatar>
+                        <div className="bg-background rounded-lg p-3">
+                           <Loader2 className="h-5 w-5 animate-spin" />
+                        </div>
                     </div>
-                    <div className="bg-background rounded-lg p-3">
-                        <p className="text-sm">Welcome to the Stellar Leap AI assistant! I can help you with questions about events, referrals, points, and more.</p>
-                    </div>
-                </div>
+                )}
             </div>
             <div className="mt-4 flex gap-2">
-                <Input placeholder="Type your question..." />
-                <Button>Send</Button>
+                <Input 
+                  placeholder="Type your question..." 
+                  value={helpInput} 
+                  onChange={(e) => setHelpInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSendHelpMessage()}
+                  disabled={isBotLoading}
+                />
+                <Button onClick={handleSendHelpMessage} disabled={isBotLoading}>Send</Button>
             </div>
           </div>
         </DialogContent>
