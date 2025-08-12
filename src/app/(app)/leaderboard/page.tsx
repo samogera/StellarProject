@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Crown, Trophy, Search } from "lucide-react";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -28,7 +28,6 @@ const generateLeaderboardData = (count: number) => {
     const points = Math.floor(30000 * Math.exp(-i / 40) + 1000 * Math.random());
     const level = levels.find(l => points >= l.min)?.name || 'Newcomer';
     
-    // Assign 1 to 3 random skills
     const numSkills = Math.floor(Math.random() * 3) + 1;
     const userSkills = [...allSkills].sort(() => 0.5 - Math.random()).slice(0, numSkills);
     
@@ -38,7 +37,7 @@ const generateLeaderboardData = (count: number) => {
              name: 'You', 
              points: 12500, 
              level: 'Mentor Star', 
-             avatar: 'user avatar',
+             avatarSeed: 'You', // Use a consistent seed for 'You'
              country: 'Kenya',
              skills: ['DeFi', 'Soroban', 'Community Building']
         });
@@ -47,13 +46,14 @@ const generateLeaderboardData = (count: number) => {
 
     const name = `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastInitials[Math.floor(Math.random() * lastInitials.length)]}.`;
     const country = countries[Math.floor(Math.random() * countries.length)];
+    const avatarSeed = name;
 
     data.push({
       rank: i,
       name: name,
       points: points,
       level: level,
-      avatar: `person ${i}`,
+      avatarSeed: avatarSeed,
       country: country,
       skills: userSkills
     });
@@ -70,6 +70,14 @@ export default function LeaderboardPage() {
     const [levelFilter, setLevelFilter] = useState('All');
     const [countryFilter, setCountryFilter] = useState('All');
     const [skillSearch, setSkillSearch] = useState('');
+    const [userAvatar, setUserAvatar] = useState('https://api.dicebear.com/8.x/lorelei/svg?seed=You');
+
+    useEffect(() => {
+        const savedAvatar = localStorage.getItem('user-avatar');
+        if (savedAvatar) {
+            setUserAvatar(savedAvatar);
+        }
+    }, []);
 
     const filteredLeaderboard = useMemo(() => {
         return allUsers.filter(user => {
@@ -79,6 +87,13 @@ export default function LeaderboardPage() {
             return levelMatch && countryMatch && skillMatch;
         });
     }, [levelFilter, countryFilter, skillSearch]);
+
+  const getAvatarUrl = (user: (typeof allUsers)[0]) => {
+    if (user.name === 'You') {
+      return userAvatar;
+    }
+    return `https://api.dicebear.com/8.x/lorelei/svg?seed=${user.avatarSeed}`;
+  }
 
   return (
     <div className="space-y-6">
@@ -94,7 +109,7 @@ export default function LeaderboardPage() {
             <CardContent className="pt-6 flex flex-col items-center gap-2">
                 <Trophy className={`h-8 w-8 ${user.rank === 1 ? 'text-accent' : user.rank === 2 ? 'text-muted-foreground/80' : 'text-amber-700/80' }`} />
                 <Avatar className="h-20 w-20 border-4 border-background ring-2 ring-border">
-                  <AvatarImage src={`https://api.dicebear.com/8.x/lorelei/svg?seed=${user.name}`} alt={user.name} />
+                  <AvatarImage src={getAvatarUrl(user)} alt={user.name} />
                   <AvatarFallback>{user.name.slice(0,2)}</AvatarFallback>
                 </Avatar>
                 <p className="font-semibold text-lg">{user.name}</p>
@@ -147,13 +162,13 @@ export default function LeaderboardPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredLeaderboard.map((user, index) => (
+              {filteredLeaderboard.map((user) => (
                 <TableRow key={user.rank} className={user.name === 'You' ? 'bg-accent/20' : ''}>
                   <TableCell className="font-bold text-lg">{user.rank}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-3">
                         <Avatar className="h-8 w-8">
-                            <AvatarImage src={`https://api.dicebear.com/8.x/lorelei/svg?seed=${user.name}`} alt={user.name} />
+                            <AvatarImage src={getAvatarUrl(user)} alt={user.name} />
                             <AvatarFallback>{user.name.slice(0,2)}</AvatarFallback>
                         </Avatar>
                         <span className="font-medium">{user.name}</span>
