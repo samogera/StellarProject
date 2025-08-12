@@ -38,7 +38,6 @@ const menuItems = [
   { href: '/rewards', label: 'Rewards', icon: Gift },
   { href: '/opportunities', label: 'Opportunities', icon: Sparkles },
   { href: '/resources', label: 'Resources', icon: FileDown },
-  { href: '/admin', label: 'Admin', icon: Shield },
 ];
 
 const secondaryMenuItems = [
