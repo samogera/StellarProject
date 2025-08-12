@@ -1,7 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
 import { Sparkles, ArrowRight } from "lucide-react";
-import OpportunityRecommender from "@/components/opportunity-recommender";
 
 const availableOpportunities = [
     { title: 'Stellar Blockchain Developer Bootcamp', description: 'Intensive 8-week bootcamp for aspiring smart contract developers on Soroban.', category: 'Training' },
@@ -12,13 +11,6 @@ const availableOpportunities = [
     { title: 'Soroban Smart Contract Auditing Workshop', description: 'Advanced workshop for experienced developers on securing Soroban smart contracts.', category: 'Training' },
 ];
 
-// We stringify the opportunities to pass them to the client component.
-const opportunitiesJsonString = JSON.stringify(availableOpportunities.map(op => ({
-    title: op.title,
-    description: op.description,
-    category: op.category,
-})));
-
 export default function OpportunitiesPage() {
     return (
         <div className="space-y-8">
@@ -26,8 +18,6 @@ export default function OpportunitiesPage() {
                 <h1 className="text-3xl font-bold tracking-tight">Opportunities Hub</h1>
                 <p className="text-muted-foreground">Discover scholarships, internships, grants, and training programs tailored for you.</p>
             </div>
-
-            <OpportunityRecommender availableOpportunities={opportunitiesJsonString} />
             
             <div className="space-y-4">
                 <h2 className="text-2xl font-bold tracking-tight">All Available Opportunities</h2>
