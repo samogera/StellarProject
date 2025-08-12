@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import ThemeToggle from "@/components/theme-toggle";
 
 export default function SettingsPage() {
     const [notificationPrefs, setNotificationPrefs] = useState({
@@ -76,7 +77,7 @@ export default function SettingsPage() {
                         <CardDescription>Select your preferred theme.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <p className="text-sm text-muted-foreground">Theme customization is coming soon!</p>
+                        <ThemeToggle />
                     </CardContent>
                 </Card>
              </div>

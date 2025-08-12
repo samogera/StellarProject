@@ -26,6 +26,7 @@ import { askHelpBot } from '@/ai/flows/help-bot';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
+import ThemeToggle from '@/components/theme-toggle';
 
 const menuItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -200,6 +201,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                         )}
                     </DropdownMenuContent>
                 </DropdownMenu>
+                <ThemeToggle />
                 <UserNav key={userNavKey} />
             </div>
         </header>

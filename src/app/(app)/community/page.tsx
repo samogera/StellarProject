@@ -126,13 +126,13 @@ export default function CommunityPage() {
 }
 
 
-function DiscussionList({ posts }: { posts: typeof discussions.general }) {
+function DiscussionList({ posts }: { posts: (typeof discussions.general) }) {
     return (
          <Card>
             <CardContent className="p-0">
                 <div className="divide-y">
                     {posts.map(post => (
-                        <div key={post.id} className="p-4 flex items-start gap-4">
+                        <div key={post.id} className="p-4 flex items-start gap-4 hover:bg-muted/50 transition-colors cursor-pointer">
                             <Avatar>
                                 <AvatarImage src={`https://api.dicebear.com/8.x/lorelei/svg?seed=${post.author}`} data-ai-hint={post.avatar} />
                                 <AvatarFallback>{post.author.slice(0,2)}</AvatarFallback>
