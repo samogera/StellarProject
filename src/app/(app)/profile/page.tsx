@@ -1,4 +1,6 @@
 
+'use client';
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,9 +8,35 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Camera } from "lucide-react";
+import { Camera, Plus, X } from "lucide-react";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function ProfilePage() {
+  const [name, setName] = useState("Stellar Ambassador");
+  const [bio, setBio] = useState("Passionate about decentralization and building the future on Stellar.");
+  const [skills, setSkills] = useState(['DeFi', 'Soroban', 'Community Building', 'Event Planning']);
+  const [newSkill, setNewSkill] = useState('');
+  const { toast } = useToast();
+
+  const handleAddSkill = () => {
+    if (newSkill.trim() && !skills.includes(newSkill.trim())) {
+      setSkills([...skills, newSkill.trim()]);
+      setNewSkill('');
+    }
+  };
+
+  const handleRemoveSkill = (skillToRemove: string) => {
+    setSkills(skills.filter(skill => skill !== skillToRemove));
+  };
+  
+  const handleSaveChanges = () => {
+    toast({
+      title: "Profile Updated!",
+      description: "Your changes have been saved successfully.",
+    });
+  };
+
   return (
     <div className="space-y-8">
       <div className="space-y-2">
@@ -35,13 +63,13 @@ export default function ProfilePage() {
             </div>
             <div className="grid w-full max-w-sm items-center gap-1.5">
               <Label htmlFor="name">Full Name</Label>
-              <Input id="name" defaultValue="Stellar Ambassador" />
+              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} />
             </div>
           </div>
           
           <div className="space-y-2">
             <Label htmlFor="bio">Your Bio</Label>
-            <Textarea id="bio" placeholder="Tell us a little about yourself" defaultValue="Passionate about decentralization and building the future on Stellar." />
+            <Textarea id="bio" placeholder="Tell us a little about yourself" value={bio} onChange={(e) => setBio(e.target.value)} />
           </div>
 
           <div className="space-y-2">
@@ -49,20 +77,34 @@ export default function ProfilePage() {
             <p className="text-sm text-muted-foreground">
               This helps us recommend relevant opportunities and mentorship pairings.
             </p>
-            {/* In a real app, this would be an interactive input */}
             <div className="flex flex-wrap gap-2 pt-2">
-              <Badge>DeFi</Badge>
-              <Badge>Soroban</Badge>
-              <Badge>Community Building</Badge>
-              <Badge>Event Planning</Badge>
-              <Badge variant="secondary">Add a skill...</Badge>
+              {skills.map(skill => (
+                <Badge key={skill} variant="secondary" className="pl-3 pr-1 py-1 text-sm">
+                  {skill}
+                  <button onClick={() => handleRemoveSkill(skill)} className="ml-2 rounded-full hover:bg-muted-foreground/20 p-0.5">
+                     <X className="h-3 w-3" />
+                  </button>
+                </Badge>
+              ))}
+            </div>
+            <div className="flex gap-2 pt-2">
+               <Input 
+                  placeholder="Add a new skill" 
+                  value={newSkill}
+                  onChange={(e) => setNewSkill(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleAddSkill()}
+                />
+               <Button onClick={handleAddSkill} size="icon">
+                  <Plus className="h-4 w-4" />
+                  <span className="sr-only">Add Skill</span>
+               </Button>
             </div>
           </div>
         </CardContent>
       </Card>
 
       <div className="flex justify-end">
-        <Button>Save Changes</Button>
+        <Button onClick={handleSaveChanges}>Save Changes</Button>
       </div>
     </div>
   );
