@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Calendar, LayoutDashboard, Sparkles, Trophy, UserPlus, HelpCircle, FileDown, User, Bot, Loader2, HeartHandshake, Gift, Shield } from 'lucide-react';
+import { Calendar, LayoutDashboard, Sparkles, Trophy, UserPlus, HelpCircle, FileDown, User, Bot, Loader2, HeartHandshake, Gift, Shield, Bell } from 'lucide-react';
 
 import {
   SidebarProvider,
@@ -24,6 +24,8 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { askHelpBot } from '@/ai/flows/help-bot';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Badge } from '@/components/ui/badge';
 
 const menuItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -41,6 +43,13 @@ interface Message {
     role: 'user' | 'bot';
     text: string;
 }
+
+const notifications = [
+    { title: "New Badge Unlocked!", description: "You've earned the 'First Event' badge.", time: "2m ago" },
+    { title: "Mentorship Reminder", description: "Your session with Grace M. is tomorrow at 10 AM.", time: "1h ago" },
+    { title: "Points Redeemed", description: "You successfully redeemed 5,000 points for a T-Shirt.", time: "1d ago" },
+];
+
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -136,11 +145,37 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <SidebarTrigger className="md:hidden" />
                 <h1 className="text-lg font-semibold">{getPageTitle()}</h1>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
                 <Button variant="ghost" size="icon" onClick={() => setHelpOpen(true)}>
                     <HelpCircle className="h-5 w-5" />
                     <span className="sr-only">AI Help</span>
                 </Button>
+                 <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="relative">
+                            <Bell className="h-5 w-5" />
+                            <Badge className="absolute -top-1 -right-1 h-4 w-4 justify-center p-0">{notifications.length}</Badge>
+                            <span className="sr-only">Notifications</span>
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-80" align="end">
+                        <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup className="overflow-y-auto max-h-80">
+                            {notifications.map((n, i) => (
+                                <DropdownMenuItem key={i} className="flex-col items-start gap-1">
+                                    <p className="font-medium">{n.title}</p>
+                                    <p className="text-xs text-muted-foreground">{n.description}</p>
+                                    <p className="text-xs text-muted-foreground self-end">{n.time}</p>
+                                </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem className="justify-center">
+                            Mark all as read
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
                 <UserNav key={userNavKey} />
             </div>
         </header>

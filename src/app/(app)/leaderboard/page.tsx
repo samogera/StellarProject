@@ -9,57 +9,7 @@ import { Crown, Trophy, Search } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-
-const generateLeaderboardData = (count: number) => {
-  const data = [];
-  const levels = [
-    { name: 'Community Hero', min: 25000 },
-    { name: 'Mentor Star', min: 15000 },
-    { name: 'Event Organizer', min: 10000 },
-    { name: 'Recruiter', min: 5000 },
-    { name: 'Community Starter', min: 1000 },
-  ];
-  const firstNames = ['Aria', 'Leo', 'Zoe', 'Max', 'Mia', 'Kai', 'Eva', 'Eli', 'Noa', 'Ian'];
-  const lastInitials = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T'];
-  const countries = ['Kenya', 'Nigeria', 'South Africa', 'Ghana', 'Egypt', 'Tanzania'];
-  const allSkills = ['DeFi', 'Soroban', 'Community', 'Events', 'Stellar Core', 'Marketing', 'Content', 'Go', 'Rust', 'JS'];
-
-  for (let i = 1; i <= count; i++) {
-    const points = Math.floor(30000 * Math.exp(-i / 40) + 1000 * Math.random());
-    const level = levels.find(l => points >= l.min)?.name || 'Newcomer';
-    
-    const numSkills = Math.floor(Math.random() * 3) + 1;
-    const userSkills = [...allSkills].sort(() => 0.5 - Math.random()).slice(0, numSkills);
-    
-    if (i === 5) {
-         data.push({ 
-             rank: 5, 
-             name: 'You', 
-             points: 12500, 
-             level: 'Mentor Star', 
-             avatarSeed: 'You', // Use a consistent seed for 'You'
-             country: 'Kenya',
-             skills: ['DeFi', 'Soroban', 'Community Building']
-        });
-         continue;
-    }
-
-    const name = `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastInitials[Math.floor(Math.random() * lastInitials.length)]}.`;
-    const country = countries[Math.floor(Math.random() * countries.length)];
-    const avatarSeed = name;
-
-    data.push({
-      rank: i,
-      name: name,
-      points: points,
-      level: level,
-      avatarSeed: avatarSeed,
-      country: country,
-      skills: userSkills
-    });
-  }
-  return data;
-};
+import { generateLeaderboardData } from "@/lib/mock-data";
 
 const allUsers = generateLeaderboardData(100);
 const allLevels = ['All', ...new Set(allUsers.map(u => u.level))];
