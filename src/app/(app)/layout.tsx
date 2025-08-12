@@ -1,3 +1,4 @@
+
 'use client'
 import * as React from 'react';
 import Link from 'next/link';
@@ -43,6 +44,7 @@ interface Message {
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [isLoading, setLoading] = React.useState(true);
   const [isHelpOpen, setHelpOpen] = React.useState(false);
   const [helpMessages, setHelpMessages] = React.useState<Message[]>([
     { role: 'bot', text: "Welcome to the Stellar Leap AI assistant! I can help you with questions about events, referrals, points, and more." }
@@ -50,6 +52,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [helpInput, setHelpInput] = React.useState('');
   const [isBotLoading, setBotLoading] = React.useState(false);
   const { toast } = useToast();
+  
+  React.useEffect(() => {
+    // Simulate app loading
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 1500); 
+
+    return () => clearTimeout(timer);
+  }, []);
 
   const getPageTitle = () => {
     const currentPath = pathname === '/' ? '/dashboard' : pathname;
@@ -80,6 +91,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     }
   }
   
+  if (isLoading) {
+    return (
+        <div className="h-screen w-screen flex items-center justify-center bg-background">
+            <div className="animate-pulse">
+                <AppLogo />
+            </div>
+        </div>
+    )
+  }
+
   return (
     <SidebarProvider>
       <Sidebar>
