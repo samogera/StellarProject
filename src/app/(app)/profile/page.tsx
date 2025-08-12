@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Camera, Plus, X } from "lucide-react";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function ProfilePage() {
@@ -17,6 +17,10 @@ export default function ProfilePage() {
   const [bio, setBio] = useState("Passionate about decentralization and building the future on Stellar.");
   const [skills, setSkills] = useState(['DeFi', 'Soroban', 'Community Building', 'Event Planning']);
   const [newSkill, setNewSkill] = useState('');
+  const [avatarPreview, setAvatarPreview] = useState("https://placehold.co/100x100.png");
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const { toast } = useToast();
 
   const handleAddSkill = () => {
@@ -31,11 +35,29 @@ export default function ProfilePage() {
   };
   
   const handleSaveChanges = () => {
+    // In a real app, you'd upload avatarFile if it exists, 
+    // then save the name, bio, skills, and new avatar URL to Firestore.
     toast({
       title: "Profile Updated!",
       description: "Your changes have been saved successfully.",
     });
   };
+
+  const handleAvatarChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setAvatarFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setAvatarPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleAvatarClick = () => {
+    fileInputRef.current?.click();
+  }
 
   return (
     <div className="space-y-8">
@@ -53,13 +75,20 @@ export default function ProfilePage() {
           <div className="flex items-center gap-6">
             <div className="relative">
               <Avatar className="h-24 w-24">
-                <AvatarImage src="https://placehold.co/100x100.png" alt="User avatar" data-ai-hint="female developer" />
+                <AvatarImage src={avatarPreview} alt="User avatar" data-ai-hint="female developer" />
                 <AvatarFallback>SL</AvatarFallback>
               </Avatar>
-              <Button size="icon" className="absolute bottom-0 right-0 rounded-full h-8 w-8">
+              <Button size="icon" className="absolute bottom-0 right-0 rounded-full h-8 w-8" onClick={handleAvatarClick}>
                 <Camera className="h-4 w-4" />
                 <span className="sr-only">Change photo</span>
               </Button>
+              <input 
+                type="file" 
+                ref={fileInputRef} 
+                onChange={handleAvatarChange}
+                className="hidden"
+                accept="image/png, image/jpeg, image/gif"
+              />
             </div>
             <div className="grid w-full max-w-sm items-center gap-1.5">
               <Label htmlFor="name">Full Name</Label>
