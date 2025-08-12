@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Calendar, LayoutDashboard, Sparkles, Trophy, UserPlus, HelpCircle, FileDown, User, Bot, Loader2, HeartHandshake, Gift, Shield, Bell } from 'lucide-react';
+import { Calendar, LayoutDashboard, Sparkles, Trophy, UserPlus, HelpCircle, FileDown, User, Bot, Loader2, HeartHandshake, Gift, Shield, Bell, Settings } from 'lucide-react';
 
 import {
   SidebarProvider,
@@ -38,6 +38,11 @@ const menuItems = [
   { href: '/resources', label: 'Resources', icon: FileDown },
   { href: '/admin', label: 'Admin', icon: Shield },
 ];
+
+const secondaryMenuItems = [
+    { href: '/settings', label: 'Settings', icon: Settings },
+    { href: '/help', label: 'Help & Support', icon: HelpCircle },
+]
 
 interface Message {
     role: 'user' | 'bot';
@@ -82,7 +87,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   const getPageTitle = () => {
     const currentPath = pathname === '/' ? '/dashboard' : pathname;
-    const currentItem = menuItems.find(item => currentPath.startsWith(item.href));
+    const allItems = [...menuItems, ...secondaryMenuItems];
+    const currentItem = allItems.find(item => currentPath.startsWith(item.href));
     return currentItem ? currentItem.label : 'Dashboard';
   };
 
@@ -138,6 +144,20 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
+          <div className="mt-auto">
+            <SidebarMenu>
+                 {secondaryMenuItems.map((item) => (
+                    <SidebarMenuItem key={item.href}>
+                        <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={item.label} onClick={item.href === '/help' ? () => setHelpOpen(true) : undefined}>
+                             <Link href={item.href === '/help' ? '#' : item.href}>
+                                <item.icon />
+                                <span>{item.label}</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                ))}
+            </SidebarMenu>
+          </div>
         </SidebarContent>
       </Sidebar>
       <SidebarInset>
@@ -147,10 +167,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <h1 className="text-lg font-semibold">{getPageTitle()}</h1>
             </div>
             <div className="flex items-center gap-2">
-                <Button variant="ghost" size="icon" onClick={() => setHelpOpen(true)}>
-                    <HelpCircle className="h-5 w-5" />
-                    <span className="sr-only">AI Help</span>
-                </Button>
                  <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="icon" className="relative">
