@@ -1,4 +1,3 @@
-import OpportunityRecommender from '@/components/opportunity-recommender';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
 import { Sparkles, ArrowRight } from "lucide-react";
@@ -20,8 +19,6 @@ export default function OpportunitiesPage() {
                 <p className="text-muted-foreground">Discover scholarships, internships, grants, and training programs tailored for you.</p>
             </div>
             
-            <OpportunityRecommender availableOpportunities={JSON.stringify(availableOpportunities, null, 2)} />
-
             <div className="space-y-4">
                 <h2 className="text-2xl font-bold tracking-tight">All Available Opportunities</h2>
                 <div className="grid gap-4 md:grid-cols-2">
