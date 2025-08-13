@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Calendar, LayoutDashboard, Sparkles, Trophy, UserPlus, HelpCircle, FileDown, User, Bot, Loader2, HeartHandshake, Gift, Shield, Bell, Settings, Users, ChevronDown } from 'lucide-react';
+import { LayoutDashboard, UserPlus, HelpCircle, User, Bot, Loader2, HeartHandshake, Gift, Settings, Users, ChevronDown, Trophy, Bell } from 'lucide-react';
 
 import {
   SidebarProvider,
@@ -32,20 +32,18 @@ import { Badge } from '@/components/ui/badge';
 import ThemeToggle from '@/components/theme-toggle';
 import { UserProvider } from '@/context/user-context';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { cn } from '@/lib/utils';
 
 
 const menuItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/referrals', label: 'Referrals', icon: UserPlus },
   { href: '/rewards', label: 'Rewards', icon: Gift },
-  { href: '/resources', label: 'Resources', icon: FileDown },
 ];
 
 const communityItems = [
     { href: '/community', label: 'Discussions', icon: Users },
     { href: '/mentorship', label: 'Mentorship', icon: HeartHandshake },
-    { href: '/opportunities', label: 'Opportunities', icon: Sparkles },
+    { href: '/opportunities', label: 'Opportunities', icon: HeartHandshake },
 ]
 
 const secondaryMenuItems = [
@@ -97,7 +95,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const getPageTitle = () => {
     const currentPath = pathname === '/' ? '/dashboard' : pathname;
     const allItems = [...menuItems, ...communityItems, ...secondaryMenuItems];
-    const currentItem = allItems.find(item => currentPath.startsWith(item.href));
+    const currentItem = allItems.find(item => item.href && currentPath.startsWith(item.href));
     return currentItem ? currentItem.label : 'Dashboard';
   };
 
@@ -306,5 +304,3 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     </UserProvider>
   );
 }
-
-    
