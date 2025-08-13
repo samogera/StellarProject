@@ -14,7 +14,7 @@ const UserContext = createContext<UserContextType>({
 });
 
 const UserProvider = ({ children }: { children: ReactNode }) => {
-    const [points, setPoints] = useState<number>(35000);
+    const [points, setPoints] = useState<number>(50000);
     const [isInitialized, setIsInitialized] = useState(false);
 
     useEffect(() => {
