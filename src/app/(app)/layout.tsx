@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, UserPlus, HelpCircle, User, Bot, Loader2, HeartHandshake, Gift, Settings, Users, ChevronDown, Trophy, Bell } from 'lucide-react';
+import { LayoutDashboard, UserPlus, HelpCircle, User, Bot, Loader2, HeartHandshake, Gift, Settings, Users, ChevronDown, Trophy, Bell, Calendar, PlusCircle } from 'lucide-react';
 
 import {
   SidebarProvider,
@@ -39,6 +39,8 @@ const menuItems = [
 
 const communityItems = [
     { href: '/community', label: 'Discussions', icon: Users },
+    { href: '/events', label: 'Events', icon: Calendar },
+    { href: '/event-proposals', label: 'Event Proposals', icon: PlusCircle },
     { href: '/mentorship', label: 'Mentorship', icon: HeartHandshake },
     { href: '/opportunities', label: 'Opportunities', icon: HeartHandshake },
 ]
@@ -84,8 +86,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   const getPageTitle = () => {
     const currentPath = pathname === '/' ? '/dashboard' : pathname;
-    const allItems = [...menuItems, ...communityItems, ...secondaryMenuItems];
+    const allItems = [...menuItems, ...communityItems, ...secondaryMenuItems, { href: '/event-proposals', label: 'Event Proposals' }];
     const currentItem = allItems.find(item => item.href && currentPath.startsWith(item.href));
+    if (pathname.startsWith('/events/')) return 'Event Details';
     return currentItem ? currentItem.label : 'Dashboard';
   };
   
@@ -132,7 +135,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                         <SidebarMenuSub>
                              {communityItems.map((item) => (
                                 <SidebarMenuSubItem key={item.href}>
-                                    <SidebarMenuSubButton asChild isActive={pathname.startsWith(item.href)}>
+                                    <SidebarMenuSubButton asChild isActive={pathname.startsWith(item.href) && (item.href !== '/events' || pathname === '/events')}>
                                         <Link href={item.href}>
                                             <item.icon />
                                             <span>{item.label}</span>
