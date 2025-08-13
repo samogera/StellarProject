@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Calendar, LayoutDashboard, Sparkles, Trophy, UserPlus, HelpCircle, FileDown, User, Bot, Loader2, HeartHandshake, Gift, Shield, Bell, Settings, Users } from 'lucide-react';
+import { Calendar, LayoutDashboard, Sparkles, Trophy, UserPlus, HelpCircle, FileDown, User, Bot, Loader2, HeartHandshake, Gift, Shield, Bell, Settings, Users, ChevronDown } from 'lucide-react';
 
 import {
   SidebarProvider,
@@ -15,6 +15,9 @@ import {
   SidebarMenuButton,
   SidebarTrigger,
   SidebarInset,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import AppLogo from '@/components/app-logo';
@@ -28,18 +31,22 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
 import { Badge } from '@/components/ui/badge';
 import ThemeToggle from '@/components/theme-toggle';
 import { UserProvider } from '@/context/user-context';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { cn } from '@/lib/utils';
+
 
 const menuItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/referrals', label: 'Referrals', icon: UserPlus },
-  { href: '/events', label: 'Events', icon: Calendar },
-  { href: '/mentorship', label: 'Mentorship', icon: HeartHandshake },
-  { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
-  { href: '/community', label: 'Community', icon: Users },
   { href: '/rewards', label: 'Rewards', icon: Gift },
-  { href: '/opportunities', label: 'Opportunities', icon: Sparkles },
   { href: '/resources', label: 'Resources', icon: FileDown },
 ];
+
+const communityItems = [
+    { href: '/community', label: 'Discussions', icon: Users },
+    { href: '/mentorship', label: 'Mentorship', icon: HeartHandshake },
+    { href: '/opportunities', label: 'Opportunities', icon: Sparkles },
+]
 
 const secondaryMenuItems = [
     { href: '/settings', label: 'Settings', icon: Settings },
@@ -89,7 +96,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   const getPageTitle = () => {
     const currentPath = pathname === '/' ? '/dashboard' : pathname;
-    const allItems = [...menuItems, ...secondaryMenuItems];
+    const allItems = [...menuItems, ...communityItems, ...secondaryMenuItems];
     const currentItem = allItems.find(item => currentPath.startsWith(item.href));
     return currentItem ? currentItem.label : 'Dashboard';
   };
@@ -146,6 +153,33 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
+
+              <SidebarMenuItem>
+                <Collapsible>
+                    <CollapsibleTrigger asChild>
+                        <SidebarMenuButton className="group/button w-full" tooltip="Community">
+                            <Users />
+                            <span>Community</span>
+                            <ChevronDown className="ml-auto h-4 w-4 shrink-0 transition-transform duration-200 group-data-[state=open]/button:rotate-180" />
+                        </SidebarMenuButton>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                        <SidebarMenuSub>
+                             {communityItems.map((item) => (
+                                <SidebarMenuSubItem key={item.href}>
+                                    <SidebarMenuSubButton asChild isActive={pathname.startsWith(item.href)}>
+                                        <Link href={item.href}>
+                                            <item.icon />
+                                            <span>{item.label}</span>
+                                        </Link>
+                                    </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                            ))}
+                        </SidebarMenuSub>
+                    </CollapsibleContent>
+                </Collapsible>
+              </SidebarMenuItem>
+
             </SidebarMenu>
             <div className="mt-auto">
               <SidebarMenu>
@@ -202,6 +236,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                           )}
                       </DropdownMenuContent>
                   </DropdownMenu>
+                  <Button asChild variant="ghost" size="icon">
+                    <Link href="/leaderboard">
+                      <Trophy className="h-5 w-5" />
+                      <span className="sr-only">Leaderboard</span>
+                    </Link>
+                  </Button>
                   <ThemeToggle />
                   <UserNav key={userNavKey} />
               </div>
@@ -266,3 +306,5 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     </UserProvider>
   );
 }
+
+    
