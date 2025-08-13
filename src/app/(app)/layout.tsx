@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, UserPlus, HelpCircle, User, Bot, Loader2, HeartHandshake, Gift, Settings, Users, ChevronDown, Trophy, Bell, Calendar } from 'lucide-react';
+import { LayoutDashboard, UserPlus, HelpCircle, User, Bot, Loader2, HeartHandshake, Gift, Settings, Users, ChevronDown, Trophy, Bell, Calendar, BookOpen } from 'lucide-react';
 
 import {
   SidebarProvider,
@@ -39,7 +39,8 @@ const menuItems = [
 ];
 
 const communityItems = [
-    { href: '/community', label: 'Discussions', icon: Users },
+    { href: '/community', label: 'Community Hub', icon: Users },
+    { href: '/blog', label: 'Blog', icon: BookOpen },
     { href: '/events', label: 'Events', icon: Calendar },
     { href: '/mentorship', label: 'Mentorship', icon: HeartHandshake },
     { href: '/opportunities', label: 'Opportunities', icon: HeartHandshake },
@@ -112,6 +113,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     
     if (pathname.startsWith('/events/')) return 'Event Details';
     if (pathname.startsWith('/mentorship/')) return 'Book a Session';
+    if (pathname.startsWith('/blog/create')) return 'Create Blog Post';
+    if (pathname.startsWith('/blog/')) return 'Blog Post';
     
     const currentItem = allItems.find(item => item.href && currentPath.startsWith(item.href));
     

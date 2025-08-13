@@ -4,10 +4,10 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MessageSquare, Pin, Search, ThumbsUp, PlusCircle } from "lucide-react";
+import { MessageSquare, Pin, Search, ThumbsUp, PlusCircle, ArrowRight, BookOpen } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
 import { addDoc, collection, getDocs, serverTimestamp, query, orderBy, writeBatch } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
+import Link from 'next/link';
 
 const announcements = [
     { 
@@ -156,11 +157,30 @@ export default function CommunityPage() {
 
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-8">
+             <Card>
+                <CardHeader className="flex flex-row items-center gap-4">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <BookOpen className="h-6 w-6" />
+                    </div>
+                    <div>
+                        <CardTitle>Community Blog</CardTitle>
+                        <CardDescription>Read in-depth articles and weekly updates from ambassadors.</CardDescription>
+                    </div>
+                </CardHeader>
+                <CardFooter>
+                    <Button asChild>
+                        <Link href="/blog">
+                           View Blog <ArrowRight className="ml-2" />
+                        </Link>
+                    </Button>
+                </CardFooter>
+            </Card>
+
             <div>
                 <h2 className="text-2xl font-bold tracking-tight mb-4">Announcements</h2>
                 <div className="space-y-4">
                     {announcements.map(ann => (
-                        <Card key={ann.title}>
+                        <Card key={ann.title} className="transition-all hover:shadow-md">
                            <CardHeader>
                             <CardTitle className="flex items-center gap-3">
                                 {ann.pinned && <Pin className="h-5 w-5 text-accent rotate-[-45deg]" />}
@@ -254,7 +274,7 @@ function DiscussionList({ posts, loading, onLike }: { posts: DiscussionPost[], l
     return (
          <div className="space-y-4 mt-4">
             {posts.map(post => (
-                <Card key={post.id} className="hover:border-primary/50 transition-all">
+                <Card key={post.id} className="hover:border-primary/50 transition-all hover:shadow-md">
                     <CardHeader>
                         <div className="flex items-start gap-4">
                             <Avatar>
@@ -393,5 +413,3 @@ function CreatePostDialog({ onPostCreated }: { onPostCreated: () => void }) {
         </Dialog>
     )
 }
-
-    
