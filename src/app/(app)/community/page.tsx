@@ -77,6 +77,10 @@ export default function CommunityPage() {
     }, []);
 
     const filterPosts = (category: string) => posts.filter(p => p.category === category);
+    
+    const handleLike = (postId: string) => {
+        setPosts(posts.map(p => p.id === postId ? {...p, likes: p.likes + 1} : p))
+    }
 
   return (
     <div className="space-y-8">
@@ -127,16 +131,16 @@ export default function CommunityPage() {
                         <TabsTrigger value="random">Random</TabsTrigger>
                     </TabsList>
                     <TabsContent value="general">
-                        <DiscussionList posts={filterPosts('general')} loading={loading} />
+                        <DiscussionList posts={filterPosts('general')} loading={loading} onLike={handleLike} />
                     </TabsContent>
                     <TabsContent value="events">
-                         <DiscussionList posts={filterPosts('events')} loading={loading} />
+                         <DiscussionList posts={filterPosts('events')} loading={loading} onLike={handleLike} />
                     </TabsContent>
                     <TabsContent value="tech">
-                         <DiscussionList posts={filterPosts('tech')} loading={loading} />
+                         <DiscussionList posts={filterPosts('tech')} loading={loading} onLike={handleLike} />
                     </TabsContent>
                     <TabsContent value="random">
-                       <DiscussionList posts={filterPosts('random')} loading={loading} />
+                       <DiscussionList posts={filterPosts('random')} loading={loading} onLike={handleLike} />
                     </TabsContent>
                 </Tabs>
             </div>
@@ -161,13 +165,13 @@ export default function CommunityPage() {
 }
 
 
-function DiscussionList({ posts, loading }: { posts: DiscussionPost[], loading: boolean }) {
+function DiscussionList({ posts, loading, onLike }: { posts: DiscussionPost[], loading: boolean, onLike: (id: string) => void }) {
     if (loading) {
         return (
             <div className="space-y-4">
-                <Skeleton className="h-24 w-full" />
-                <Skeleton className="h-24 w-full" />
-                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-32 w-full" />
+                <Skeleton className="h-32 w-full" />
+                <Skeleton className="h-32 w-full" />
             </div>
         )
     }
@@ -176,41 +180,49 @@ function DiscussionList({ posts, loading }: { posts: DiscussionPost[], loading: 
         return (
             <Card>
                 <CardContent className="h-48 flex items-center justify-center">
-                    <p className="text-muted-foreground">No discussions in this category yet.</p>
+                    <p className="text-muted-foreground">No discussions in this category yet. Be the first!</p>
                 </CardContent>
             </Card>
         )
     }
 
     return (
-         <Card>
-            <CardContent className="p-0">
-                <div className="divide-y">
-                    {posts.map(post => (
-                        <div key={post.id} className="p-4 flex items-start gap-4 hover:bg-muted/50 transition-colors cursor-pointer">
+         <div className="space-y-4">
+            {posts.map(post => (
+                <Card key={post.id} className="hover:border-primary/50 transition-all">
+                    <CardHeader>
+                        <div className="flex items-start gap-4">
                             <Avatar>
                                 <AvatarImage src={`https://api.dicebear.com/8.x/lorelei/svg?seed=${post.author}`} data-ai-hint={post.avatar} />
                                 <AvatarFallback>{post.author.slice(0,2)}</AvatarFallback>
                             </Avatar>
-                            <div className="flex-1">
-                                <p className="font-medium">{post.title}</p>
-                                <p className="text-sm text-muted-foreground">Posted by {post.author}</p>
-                            </div>
-                            <div className="flex items-center gap-4 text-muted-foreground text-sm">
-                                <div className="flex items-center gap-1">
-                                    <ThumbsUp className="h-4 w-4" />
-                                    <span>{post.likes}</span>
-                                </div>
-                                <div className="flex items-center gap-1">
-                                    <MessageSquare className="h-4 w-4" />
-                                    <span>{post.comments}</span>
-                                </div>
+                            <div>
+                               <CardTitle>{post.title}</CardTitle>
+                               <CardDescription>Posted by {post.author} &middot; {new Date(post.createdAt?.toDate()).toLocaleDateString()}</CardDescription>
                             </div>
                         </div>
-                    ))}
-                </div>
-            </CardContent>
-        </Card>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-sm text-muted-foreground line-clamp-3">{post.content}</p>
+                    </CardContent>
+                    <CardContent className="flex items-center justify-between">
+                         <div className="flex items-center gap-4 text-muted-foreground text-sm">
+                            <div className="flex items-center gap-1">
+                                <Button variant="ghost" size="icon" onClick={() => onLike(post.id)}>
+                                    <ThumbsUp className="h-4 w-4" />
+                                </Button>
+                                <span>{post.likes}</span>
+                            </div>
+                            <div className="flex items-center gap-1">
+                                <MessageSquare className="h-4 w-4" />
+                                <span>{post.comments}</span>
+                            </div>
+                        </div>
+                        <Button variant="secondary" size="sm">Read More</Button>
+                    </CardContent>
+                </Card>
+            ))}
+        </div>
     )
 }
 
@@ -297,7 +309,7 @@ function CreatePostDialog({ onPostCreated }: { onPostCreated: () => void }) {
                         onChange={(e) => setContent(e.target.value)}
                         rows={5}
                     />
-                     <Tabs defaultValue="general" onValueChange={(value) => setCategory(value)}>
+                     <Tabs defaultValue="general" onValueChange={(value) => setCategory(value as any)}>
                         <TabsList>
                             <TabsTrigger value="general">General</TabsTrigger>
                             <TabsTrigger value="events">Events</TabsTrigger>
@@ -316,3 +328,5 @@ function CreatePostDialog({ onPostCreated }: { onPostCreated: () => void }) {
         </Dialog>
     )
 }
+
+    

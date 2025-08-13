@@ -2,11 +2,11 @@
 'use client';
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import Image from "next/image";
-import { MapPin, Calendar, Users } from "lucide-react";
+import { MapPin, Calendar, Users, CheckCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
@@ -33,6 +33,7 @@ export default function EventsPage() {
 
   const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
+  const [rsvpedEvents, setRsvpedEvents] = useState<string[]>([]);
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -56,6 +57,19 @@ export default function EventsPage() {
     };
     fetchEvents();
   }, [toast]);
+
+  const handleRsvp = (eventId: string) => {
+    if (rsvpedEvents.includes(eventId)) return;
+
+    setRsvpedEvents([...rsvpedEvents, eventId]);
+    setUpcomingEvents(events => events.map(event => 
+      event.id === eventId ? { ...event, attendees: event.attendees + 1 } : event
+    ));
+    toast({
+      title: "RSVP Successful!",
+      description: "You are now attending this event.",
+    });
+  }
 
   const handleProposalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -181,28 +195,30 @@ export default function EventsPage() {
                   Array.from({ length: 3 }).map((_, i) => (
                     <Card key={i} className="overflow-hidden flex flex-col sm:flex-row">
                       <div className="sm:w-1/3 bg-muted">
-                        <Skeleton className="h-full w-full aspect-[4/3]" />
+                        <Skeleton className="h-full w-full aspect-[4/3] sm:h-48" />
                       </div>
                       <div className="flex-1 p-6 space-y-3">
                         <Skeleton className="h-6 w-3/4" />
                         <Skeleton className="h-4 w-1/2" />
                         <Skeleton className="h-4 w-1/2" />
-                        <Skeleton className="h-4 w-1/3" />
+                        <Skeleton className="h-10 w-full" />
                       </div>
                     </Card>
                   ))
                 ) : upcomingEvents.length > 0 ? (
-                    upcomingEvents.map(event => (
+                    upcomingEvents.map(event => {
+                      const isRsvped = rsvpedEvents.includes(event.id);
+                      return (
                         <Card key={event.id} className="overflow-hidden">
                             <div className="flex flex-col sm:flex-row">
                                 <div className="sm:w-1/3 bg-muted">
                                     <Image src={`https://source.unsplash.com/random/400x300/?${event.image.split(' ').join(',')}`} width={400} height={300} alt={event.title} className="object-cover h-full w-full" data-ai-hint={event.image} />
                                 </div>
-                                <div className="flex-1">
+                                <div className="flex flex-1 flex-col">
                                     <CardHeader>
                                         <CardTitle>{event.title}</CardTitle>
                                     </CardHeader>
-                                    <CardContent className="space-y-3">
+                                    <CardContent className="space-y-3 flex-grow">
                                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                             <Calendar className="h-4 w-4" />
                                             <span>{event.date}</span>
@@ -216,10 +232,16 @@ export default function EventsPage() {
                                             <span>{event.attendees} RSVPs</span>
                                         </div>
                                     </CardContent>
+                                    <CardFooter>
+                                        <Button className="w-full" onClick={() => handleRsvp(event.id)} disabled={isRsvped}>
+                                          {isRsvped ? <><CheckCircle className="mr-2"/> Attending</> : 'RSVP Now'}
+                                        </Button>
+                                    </CardFooter>
                                 </div>
                             </div>
                         </Card>
-                    ))
+                      )
+                    })
                 ) : (
                   <Card>
                     <CardContent className="h-48 flex items-center justify-center">
@@ -233,3 +255,5 @@ export default function EventsPage() {
     </div>
   );
 }
+
+    
