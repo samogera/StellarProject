@@ -9,7 +9,6 @@ import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getOpportunityRecommendations } from "@/ai/flows/opportunity-recommendations";
 
 interface Opportunity {
     id: string;
@@ -54,26 +53,6 @@ export default function OpportunitiesPage() {
                 <h1 className="text-3xl font-bold tracking-tight">Opportunities Hub</h1>
                 <p className="text-muted-foreground">Discover scholarships, internships, grants, and training programs tailored for you.</p>
             </div>
-
-             <Card className="bg-gradient-to-br from-accent/20 to-background">
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <Sparkles className="text-accent" />
-                        AI-Powered Recommendations
-                    </CardTitle>
-                    <CardDescription>
-                        Get personalized opportunity recommendations based on your skills and interests from your profile.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-sm text-muted-foreground">
-                        To get the best recommendations, make sure your profile's "Skills & Interests" section is up-to-date. Our AI will analyze your profile to find the most relevant opportunities for you.
-                    </p>
-                </CardContent>
-                <CardFooter>
-                    <Button>Find My Opportunities</Button>
-                </CardFooter>
-            </Card>
             
             <div className="space-y-4">
                 <h2 className="text-2xl font-bold tracking-tight">All Available Opportunities</h2>

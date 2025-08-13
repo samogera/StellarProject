@@ -4,11 +4,12 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Calendar, Award, UserPlus, Mic, Star, HeartHandshake, ArrowRight, Coins } from "lucide-react";
+import { Calendar, Award, UserPlus, Mic, Star, HeartHandshake, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useContext, useEffect, useState } from "react";
 import { UserContext } from '@/context/user-context';
+import CryptoPriceCard from "@/components/crypto-price-card";
 
 export default function DashboardPage() {
   const [name, setName] = useState('Ambassador');
@@ -27,6 +28,13 @@ export default function DashboardPage() {
         <h1 className="text-3xl font-bold tracking-tight">Welcome, {name}!</h1>
         <p className="text-muted-foreground">Here's your progress and what's happening in the Stellar community.</p>
       </div>
+      
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <CryptoPriceCard coinId="stellar" coinName="Stellar" symbol="XLM" />
+          <CryptoPriceCard coinId="bitcoin" coinName="Bitcoin" symbol="BTC" />
+          <CryptoPriceCard coinId="ethereum" coinName="Ethereum" symbol="ETH" />
+      </div>
+
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
