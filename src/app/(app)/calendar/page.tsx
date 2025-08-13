@@ -1,7 +1,7 @@
 
 'use client'
 
-import { addDays, addMonths, eachDayOfInterval, eachThursdayOfInterval, endOfMonth, startOfMonth } from 'date-fns';
+import { addDays, addMonths, eachDayOfInterval, endOfMonth, startOfMonth, getDay } from 'date-fns';
 import { Badge } from "@/components/ui/badge";
 import { Calendar as CalendarIcon, CheckCircle, Clock, Users } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,7 +20,9 @@ const rsvpedEvents = [
 ];
 
 const getThursdays = (start: Date, end: Date) => {
-    return eachThursdayOfInterval({ start, end });
+    const allDays = eachDayOfInterval({ start, end });
+    // getDay returns 4 for Thursday
+    return allDays.filter(day => getDay(day) === 4);
 }
 
 export default function CalendarPage() {
@@ -102,5 +104,3 @@ export default function CalendarPage() {
     </div>
   );
 }
-
-    
