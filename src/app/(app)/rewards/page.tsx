@@ -37,11 +37,12 @@ export default function RewardsPage() {
 
   const handleRedeem = (reward: (typeof rewardsList)[0]) => {
     if (points >= reward.points && !redeemedIds.includes(reward.id)) {
-      audioRef.current?.play();
-      window.dispatchEvent(new Event('celebrate'));
-
       setPoints(currentPoints => currentPoints - reward.points);
       setRedeemedIds(prev => [...prev, reward.id]);
+      
+      // Play sound and trigger confetti
+      audioRef.current?.play();
+      window.dispatchEvent(new Event('celebrate'));
       
       toast({
         title: "Reward Redeemed!",
