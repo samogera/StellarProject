@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
-import { addDoc, collection, getDocs, serverTimestamp, query, orderBy } from "firebase/firestore";
+import { addDoc, collection, getDocs, serverTimestamp, query, orderBy, writeBatch } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const announcements = [
@@ -44,6 +44,60 @@ interface DiscussionPost {
     createdAt: any;
 }
 
+const seedDiscussions = async () => {
+    const batch = writeBatch(db);
+    const discussionsRef = collection(db, "discussions");
+    
+    const mockDiscussions = [
+        {
+            author: 'Leo B.',
+            avatar: 'professional man',
+            title: 'Thoughts on the new Soroban features?',
+            content: 'The latest Soroban update is packed with powerful features. I\'m particularly excited about the improved contract lifecycle management. It makes development so much smoother. What are your favorite new additions?',
+            category: 'tech',
+            likes: 15,
+            comments: 4,
+            createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
+        },
+        {
+            author: 'Aria C.',
+            avatar: 'woman portrait',
+            title: 'Organizing a meetup in Nairobi!',
+            content: 'Hey everyone! I\'m planning a Stellar meetup in Nairobi next month. We\'ll be discussing DeFi on Stellar and networking. Looking for speakers and sponsors. DM me if you\'re interested!',
+            category: 'events',
+            likes: 22,
+            comments: 8,
+            createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000), // 3 days ago
+        },
+        {
+            author: 'Zoe F.',
+            avatar: 'developer headshot',
+            title: 'Best resources for learning Stellar?',
+            content: 'I\'m new to the Stellar ecosystem and looking for the best tutorials, docs, and courses to get started. What do you recommend for a beginner developer?',
+            category: 'general',
+            likes: 8,
+            comments: 5,
+            createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000), // 1 day ago
+        },
+         {
+            author: 'Max G.',
+            avatar: 'person smiling',
+            title: 'Coolest project you\'ve seen on Stellar?',
+            content: 'Just curious to see what cool projects people are excited about. Share a link to a project that impressed you recently!',
+            category: 'random',
+            likes: 30,
+            comments: 12,
+            createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000), // 5 days ago
+        }
+    ];
+
+    mockDiscussions.forEach(post => {
+        const docRef = addDoc(discussionsRef, { ...post, createdAt: serverTimestamp() }).path;
+    });
+
+    await batch.commit();
+}
+
 
 export default function CommunityPage() {
     const [posts, setPosts] = useState<DiscussionPost[]>([]);
@@ -55,11 +109,22 @@ export default function CommunityPage() {
         try {
             const q = query(collection(db, "discussions"), orderBy("createdAt", "desc"));
             const querySnapshot = await getDocs(q);
-            const postsData = querySnapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-            } as DiscussionPost));
-            setPosts(postsData);
+             if (querySnapshot.empty) {
+                await seedDiscussions();
+                // Refetch after seeding
+                const updatedSnapshot = await getDocs(q);
+                const postsData = updatedSnapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                } as DiscussionPost));
+                setPosts(postsData);
+            } else {
+                const postsData = querySnapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                } as DiscussionPost));
+                setPosts(postsData);
+            }
         } catch (error) {
             console.error("Error fetching posts: ", error);
             toast({
@@ -168,7 +233,7 @@ export default function CommunityPage() {
 function DiscussionList({ posts, loading, onLike }: { posts: DiscussionPost[], loading: boolean, onLike: (id: string) => void }) {
     if (loading) {
         return (
-            <div className="space-y-4">
+            <div className="space-y-4 mt-4">
                 <Skeleton className="h-32 w-full" />
                 <Skeleton className="h-32 w-full" />
                 <Skeleton className="h-32 w-full" />
@@ -178,7 +243,7 @@ function DiscussionList({ posts, loading, onLike }: { posts: DiscussionPost[], l
 
     if (posts.length === 0) {
         return (
-            <Card>
+            <Card className="mt-4">
                 <CardContent className="h-48 flex items-center justify-center">
                     <p className="text-muted-foreground">No discussions in this category yet. Be the first!</p>
                 </CardContent>
@@ -187,7 +252,7 @@ function DiscussionList({ posts, loading, onLike }: { posts: DiscussionPost[], l
     }
 
     return (
-         <div className="space-y-4">
+         <div className="space-y-4 mt-4">
             {posts.map(post => (
                 <Card key={post.id} className="hover:border-primary/50 transition-all">
                     <CardHeader>
@@ -256,7 +321,7 @@ function CreatePostDialog({ onPostCreated }: { onPostCreated: () => void }) {
                 content,
                 category,
                 author: userName,
-                avatar: 'user', 
+                avatar: userName, // Use name for seed
                 likes: 0,
                 comments: 0,
                 createdAt: serverTimestamp(),
@@ -286,7 +351,7 @@ function CreatePostDialog({ onPostCreated }: { onPostCreated: () => void }) {
         <Dialog open={isOpen} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <Button>
-                    <PlusCircle className="mr-2" />
+                    <PlusCircle className="mr-2 h-4 w-4" />
                     Create Post
                 </Button>
             </DialogTrigger>
@@ -328,5 +393,3 @@ function CreatePostDialog({ onPostCreated }: { onPostCreated: () => void }) {
         </Dialog>
     )
 }
-
-    

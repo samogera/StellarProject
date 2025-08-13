@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Copy } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs, writeBatch } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
@@ -19,6 +19,22 @@ interface Referral {
   date: string;
   status: 'Verified' | 'Pending';
   points: number;
+}
+
+const seedReferrals = async () => {
+    const batch = writeBatch(db);
+    const referralsRef = collection(db, "referrals");
+    const mockReferrals = [
+        { name: 'Alice Johnson', date: '2023-10-15', status: 'Verified', points: 500 },
+        { name: 'Bob Williams', date: '2023-10-22', status: 'Verified', points: 500 },
+        { name: 'Charlie Brown', date: '2023-11-01', status: 'Pending', points: 0 },
+        { name: 'Diana Miller', date: '2023-11-05', status: 'Verified', points: 500 },
+    ];
+    mockReferrals.forEach(referral => {
+        const docRef = collection(db, "referrals").doc();
+        batch.set(docRef, referral);
+    });
+    await batch.commit();
 }
 
 
@@ -39,13 +55,25 @@ export default function ReferralsPage() {
     setReferralLink(link);
 
     const fetchReferrals = async () => {
+      setLoading(true);
       try {
         const querySnapshot = await getDocs(collection(db, "referrals"));
-        const referralsData = querySnapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        } as Referral));
-        setReferrals(referralsData);
+        if (querySnapshot.empty) {
+            await seedReferrals();
+            // Refetch after seeding
+            const updatedSnapshot = await getDocs(collection(db, "referrals"));
+            const referralsData = updatedSnapshot.docs.map(doc => ({
+              id: doc.id,
+              ...doc.data()
+            } as Referral));
+            setReferrals(referralsData);
+        } else {
+            const referralsData = querySnapshot.docs.map(doc => ({
+              id: doc.id,
+              ...doc.data()
+            } as Referral));
+            setReferrals(referralsData);
+        }
       } catch (error) {
         console.error("Error fetching referrals: ", error);
         toast({
