@@ -12,13 +12,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { LogOut, User, Settings } from "lucide-react"
+import { LogOut, User, Settings, Moon, Sun } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
+import { useTheme } from "next-themes"
 
 export default function UserNav() {
   const [avatar, setAvatar] = useState("https://source.unsplash.com/random/100x100/?female,developer");
   const [name, setName] = useState("Stellar Ambassador");
+  const { setTheme } = useTheme();
 
   useEffect(() => {
     const savedAvatar = localStorage.getItem('user-avatar');
@@ -80,6 +82,22 @@ export default function UserNav() {
               <span>Settings</span>
             </DropdownMenuItem>
           </Link>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel>Theme</DropdownMenuLabel>
+         <DropdownMenuGroup>
+            <DropdownMenuItem onClick={() => setTheme("light")}>
+              <Sun className="mr-2 h-4 w-4" />
+              <span>Light</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setTheme("dark")}>
+              <Moon className="mr-2 h-4 w-4" />
+              <span>Dark</span>
+            </DropdownMenuItem>
+             <DropdownMenuItem onClick={() => setTheme("system")}>
+              <Settings className="mr-2 h-4 w-4" />
+              <span>System</span>
+            </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem>

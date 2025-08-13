@@ -4,7 +4,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Coins, CheckCircle, Gift, UserPlus, MicVocal, MessageSquare, Calendar as CalendarIcon, HeartHandshake } from "lucide-react";
+import { Coins, CheckCircle, Gift, UserPlus, MicVocal, MessageSquare, Calendar as CalendarIcon, HeartHandshake, PenSquare, MessageCircle, FileQuestion } from "lucide-react";
 import Image from "next/image";
 import { useContext, useState } from "react";
 import { UserContext } from "@/context/user-context";
@@ -19,12 +19,18 @@ const rewardsList = [
 ];
 
 const initialWaysToEarn = [
-  { id: 'invite', icon: UserPlus, task: "Invite a new member", points: 500, completed: false },
-  { id: 'host', icon: MicVocal, task: "Host an approved event", points: 1000, completed: false },
-  { id: 'post', icon: MessageSquare, task: "Create a community post", points: 50, completed: false },
-  { id: 'attend', icon: CalendarIcon, task: "RSVP to an event", points: 100, completed: false },
-  { id: 'mentor', icon: HeartHandshake, task: "Complete a mentorship session", points: 250, completed: false },
-  { id: 'redeem', icon: Gift, task: "Redeem your first reward", points: 100, completed: false },
+  // One-time tasks
+  { id: 'invite-first', icon: UserPlus, task: "Invite your first new member", points: 500, completed: false, repeatable: false },
+  { id: 'propose-event', icon: MicVocal, task: "Submit your first event proposal", points: 250, completed: false, repeatable: false },
+  { id: 'request-mentor', icon: HeartHandshake, task: "Request your first mentorship session", points: 150, completed: false, repeatable: false },
+  { id: 'redeem-first', icon: Gift, task: "Redeem your first reward", points: 100, completed: false, repeatable: false },
+  
+  // Repeatable tasks
+  { id: 'attend-event', icon: CalendarIcon, task: "RSVP and attend an event", points: 100, completed: false, repeatable: true },
+  { id: 'create-post', icon: MessageSquare, task: "Create a quality community post", points: 50, completed: false, repeatable: true },
+  { id: 'engage-community', icon: MessageCircle, task: "Engage in 5 community discussions", points: 75, completed: false, repeatable: true },
+  { id: 'write-summary', icon: PenSquare, task: "Write a weekly tech summary", points: 300, completed: false, repeatable: true },
+  { id: 'answer-question', icon: FileQuestion, task: "Help answer a question in the forum", points: 40, completed: false, repeatable: true },
 ];
 
 
@@ -55,7 +61,7 @@ export default function RewardsPage() {
       }));
 
        // Mark "redeem" task as completed
-       handleCompleteTask('redeem');
+       handleCompleteTask('redeem-first');
     }
   };
 
@@ -65,7 +71,7 @@ export default function RewardsPage() {
       setPoints(currentPoints => currentPoints + task.points);
       setWaysToEarn(currentTasks => 
         currentTasks.map(t => 
-          t.id === taskId ? { ...t, completed: true } : t
+          (t.id === taskId && !t.repeatable) ? { ...t, completed: true } : t
         )
       );
       toast({
@@ -103,7 +109,7 @@ export default function RewardsPage() {
       <Card>
           <CardHeader>
               <CardTitle>How to Earn Points</CardTitle>
-              <CardDescription>Complete tasks to earn points and climb the leaderboard. Click a task to mark it as complete.</CardDescription>
+              <CardDescription>Complete tasks to earn points and climb the leaderboard. Click a task to claim your points.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
               {waysToEarn.map((item) => (
@@ -117,15 +123,15 @@ export default function RewardsPage() {
                       <div className="flex items-center w-full">
                           <div className="flex items-center gap-4 flex-grow">
                               <item.icon className={`h-6 w-6 ${item.completed ? 'text-green-500' : 'text-muted-foreground'}`} />
-                              <span className={`font-medium ${item.completed ? 'line-through text-muted-foreground' : ''}`}>{item.task}</span>
+                              <span className={`font-medium text-left ${item.completed ? 'line-through text-muted-foreground' : ''}`}>{item.task}</span>
                           </div>
                           {item.completed ? (
-                              <div className="flex items-center gap-2 text-green-500 font-semibold">
+                              <div className="flex items-center gap-2 text-green-500 font-semibold shrink-0">
                                   <CheckCircle className="h-5 w-5" />
                                   <span>Done</span>
                               </div>
                           ) : (
-                              <span className="font-semibold text-accent shrink-0">+{item.points} PTS</span>
+                              <span className="font-semibold text-accent shrink-0 ml-4">+{item.points} PTS</span>
                           )}
                       </div>
                   </Button>

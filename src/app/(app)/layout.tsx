@@ -25,7 +25,6 @@ import UserNav from '@/components/user-nav';
 import { useToast } from '@/hooks/use-toast';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
-import ThemeToggle from '@/components/theme-toggle';
 import { UserProvider } from '@/context/user-context';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetTrigger, SheetClose } from '@/components/ui/sheet';
@@ -244,7 +243,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                       <span className="sr-only">Leaderboard</span>
                     </Link>
                   </Button>
-                  <ThemeToggle />
                   <UserNav key={userNavKey} />
               </div>
           </header>
@@ -337,5 +335,3 @@ function HelpBot() {
      </Sheet>
   )
 }
-
-    
