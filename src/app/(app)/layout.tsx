@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, UserPlus, HelpCircle, User, Bot, Loader2, HeartHandshake, Gift, Settings, Users, ChevronDown, Trophy, Bell, Calendar, PlusCircle } from 'lucide-react';
+import { LayoutDashboard, UserPlus, HelpCircle, User, Bot, Loader2, HeartHandshake, Gift, Settings, Users, ChevronDown, Trophy, Bell, Calendar } from 'lucide-react';
 
 import {
   SidebarProvider,
@@ -29,6 +29,9 @@ import { Badge } from '@/components/ui/badge';
 import ThemeToggle from '@/components/theme-toggle';
 import { UserProvider } from '@/context/user-context';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose } from '@/components/ui/sheet';
+import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 
 
 const menuItems = [
@@ -40,7 +43,6 @@ const menuItems = [
 const communityItems = [
     { href: '/community', label: 'Discussions', icon: Users },
     { href: '/events', label: 'Events', icon: Calendar },
-    { href: '/event-proposals', label: 'Event Proposals', icon: PlusCircle },
     { href: '/mentorship', label: 'Mentorship', icon: HeartHandshake },
     { href: '/opportunities', label: 'Opportunities', icon: HeartHandshake },
 ]
@@ -86,7 +88,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   const getPageTitle = () => {
     const currentPath = pathname === '/' ? '/dashboard' : pathname;
-    const allItems = [...menuItems, ...communityItems, ...secondaryMenuItems, { href: '/event-proposals', label: 'Event Proposals' }];
+    const allItems = [...menuItems, ...communityItems, ...secondaryMenuItems];
     const currentItem = allItems.find(item => item.href && currentPath.startsWith(item.href));
     if (pathname.startsWith('/events/')) return 'Event Details';
     return currentItem ? currentItem.label : 'Dashboard';
@@ -161,6 +163,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                           </SidebarMenuButton>
                       </SidebarMenuItem>
                   ))}
+                  <HelpBot />
               </SidebarMenu>
             </div>
           </SidebarContent>
@@ -222,4 +225,86 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </SidebarProvider>
     </UserProvider>
   );
+}
+
+
+function HelpBot() {
+  const [messages, setMessages] = React.useState<Message[]>([]);
+  const [input, setInput] = React.useState('');
+  const [isBotLoading, setBotLoading] = React.useState(false);
+  const {toast} = useToast();
+
+  const handleSend = async () => {
+    if (!input) return;
+    setBotLoading(true);
+    setMessages(prev => [...prev, {role: 'user', text: input}]);
+    setInput('');
+    try {
+      // In a real app, you would have a Genkit flow here
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      const responseText = `This is a sample response for "${input}". In a real application, a Genkit flow would process this query. The flow would have access to the app's documentation and could answer questions about features, points, rewards, and community guidelines.`;
+      setMessages(prev => [...prev, {role: 'bot', text: responseText}]);
+
+    } catch (error) {
+       toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'The AI assistant is not available right now.',
+      });
+      setMessages(prev => prev.slice(0,-1));
+    } finally {
+        setBotLoading(false);
+    }
+  }
+
+
+  return (
+     <Sheet>
+        <SheetTrigger asChild>
+          <SidebarMenuButton tooltip="Help & Support">
+            <HelpCircle />
+            <span>Help & Support</span>
+          </SidebarMenuButton>
+        </SheetTrigger>
+        <SheetContent>
+            <SheetHeader>
+                <SheetTitle>AI Help Bot</SheetTitle>
+                <SheetDescription>
+                    Ask me anything about the Stellar Ambassador program!
+                </SheetDescription>
+            </SheetHeader>
+            <div className="flex flex-col h-full overflow-y-auto">
+                <div className="flex-grow p-4 space-y-4">
+                    {messages.map((msg, index) => (
+                        <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                            <div className={`p-3 rounded-lg max-w-sm ${msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                                {msg.text}
+                            </div>
+                        </div>
+                    ))}
+                    {isBotLoading && (
+                       <div className="flex justify-start">
+                         <div className="p-3 rounded-lg max-w-sm bg-muted flex items-center gap-2">
+                            <Loader2 className="animate-spin h-4 w-4" />
+                            <span>Thinking...</span>
+                         </div>
+                       </div>
+                    )}
+                </div>
+                <SheetFooter>
+                    <div className="flex w-full gap-2">
+                        <Input 
+                            placeholder="Ask a question..."
+                            value={input}
+                            onChange={(e) => setInput(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                            disabled={isBotLoading}
+                         />
+                        <Button onClick={handleSend} disabled={isBotLoading || !input}>Send</Button>
+                    </div>
+                </SheetFooter>
+            </div>
+        </SheetContent>
+     </Sheet>
+  )
 }
