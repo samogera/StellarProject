@@ -27,6 +27,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
 import ThemeToggle from '@/components/theme-toggle';
+import { UserProvider } from '@/context/user-context';
 
 const menuItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -127,139 +128,141 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <SidebarProvider>
-      <Sidebar>
-        <SidebarContent>
-          <SidebarHeader>
-            <AppLogo />
-          </SidebarHeader>
-          <SidebarMenu>
-            {menuItems.map((item) => (
-              <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={item.label}>
-                    <Link href={item.href}>
-                        <item.icon />
-                        <span>{item.label}</span>
-                    </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-          <div className="mt-auto">
+    <UserProvider>
+      <SidebarProvider>
+        <Sidebar>
+          <SidebarContent>
+            <SidebarHeader>
+              <AppLogo />
+            </SidebarHeader>
             <SidebarMenu>
-                 {secondaryMenuItems.map((item) => (
-                    <SidebarMenuItem key={item.href}>
-                        <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={item.label} onClick={item.href === '/help' ? () => setHelpOpen(true) : undefined}>
-                             <Link href={item.href === '/help' ? '#' : item.href}>
-                                <item.icon />
-                                <span>{item.label}</span>
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                ))}
+              {menuItems.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                  <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={item.label}>
+                      <Link href={item.href}>
+                          <item.icon />
+                          <span>{item.label}</span>
+                      </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
             </SidebarMenu>
-          </div>
-        </SidebarContent>
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex h-14 items-center justify-between gap-4 border-b bg-background/80 backdrop-blur-sm px-4 lg:px-6 sticky top-0 z-30">
-            <div className="flex items-center gap-2">
-                <SidebarTrigger className="md:hidden" />
-                <h1 className="text-lg font-semibold">{getPageTitle()}</h1>
+            <div className="mt-auto">
+              <SidebarMenu>
+                   {secondaryMenuItems.map((item) => (
+                      <SidebarMenuItem key={item.href}>
+                          <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={item.label} onClick={item.href === '/help' ? () => setHelpOpen(true) : undefined}>
+                               <Link href={item.href === '/help' ? '#' : item.href}>
+                                  <item.icon />
+                                  <span>{item.label}</span>
+                              </Link>
+                          </SidebarMenuButton>
+                      </SidebarMenuItem>
+                  ))}
+              </SidebarMenu>
             </div>
-            <div className="flex items-center gap-2">
-                 <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="relative">
-                            <Bell className="h-5 w-5" />
-                            {notifications.length > 0 && <Badge className="absolute -top-1 -right-1 h-4 w-4 justify-center p-0">{notifications.length}</Badge>}
-                            <span className="sr-only">Notifications</span>
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="w-80" align="end">
-                        <DropdownMenuLabel>Notifications</DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        {notifications.length > 0 ? (
-                           <>
-                             <DropdownMenuGroup className="overflow-y-auto max-h-80">
-                                {notifications.map((n, i) => (
-                                    <DropdownMenuItem key={i} className="flex-col items-start gap-1">
-                                        <p className="font-medium">{n.title}</p>
-                                        <p className="text-xs text-muted-foreground">{n.description}</p>
-                                        <p className="text-xs text-muted-foreground self-end">{n.time}</p>
-                                    </DropdownMenuItem>
-                                ))}
-                            </DropdownMenuGroup>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem className="justify-center" onClick={() => setNotifications([])}>
-                                Mark all as read
-                            </DropdownMenuItem>
-                           </>
-                        ) : (
-                            <p className="p-4 text-sm text-center text-muted-foreground">No new notifications</p>
-                        )}
-                    </DropdownMenuContent>
-                </DropdownMenu>
-                <ThemeToggle />
-                <UserNav key={userNavKey} />
-            </div>
-        </header>
-        <main className="flex-1 p-4 md:p-6 lg:p-8 bg-muted/30">
-            {children}
-        </main>
-      </SidebarInset>
+          </SidebarContent>
+        </Sidebar>
+        <SidebarInset>
+          <header className="flex h-14 items-center justify-between gap-4 border-b bg-background/80 backdrop-blur-sm px-4 lg:px-6 sticky top-0 z-30">
+              <div className="flex items-center gap-2">
+                  <SidebarTrigger className="md:hidden" />
+                  <h1 className="text-lg font-semibold">{getPageTitle()}</h1>
+              </div>
+              <div className="flex items-center gap-2">
+                   <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="relative">
+                              <Bell className="h-5 w-5" />
+                              {notifications.length > 0 && <Badge className="absolute -top-1 -right-1 h-4 w-4 justify-center p-0">{notifications.length}</Badge>}
+                              <span className="sr-only">Notifications</span>
+                          </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent className="w-80" align="end">
+                          <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+                          <DropdownMenuSeparator />
+                          {notifications.length > 0 ? (
+                             <>
+                               <DropdownMenuGroup className="overflow-y-auto max-h-80">
+                                  {notifications.map((n, i) => (
+                                      <DropdownMenuItem key={i} className="flex-col items-start gap-1">
+                                          <p className="font-medium">{n.title}</p>
+                                          <p className="text-xs text-muted-foreground">{n.description}</p>
+                                          <p className="text-xs text-muted-foreground self-end">{n.time}</p>
+                                      </DropdownMenuItem>
+                                  ))}
+                              </DropdownMenuGroup>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem className="justify-center" onClick={() => setNotifications([])}>
+                                  Mark all as read
+                              </DropdownMenuItem>
+                             </>
+                          ) : (
+                              <p className="p-4 text-sm text-center text-muted-foreground">No new notifications</p>
+                          )}
+                      </DropdownMenuContent>
+                  </DropdownMenu>
+                  <ThemeToggle />
+                  <UserNav key={userNavKey} />
+              </div>
+          </header>
+          <main className="flex-1 p-4 md:p-6 lg:p-8 bg-muted/30">
+              {children}
+          </main>
+        </SidebarInset>
 
-      <Dialog open={isHelpOpen} onOpenChange={setHelpOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>AI Help Bot</DialogTitle>
-            <DialogDescription>
-              How can I help you today? Ask me anything about the Stellar Ambassador Program.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col h-96">
-            <div className="flex-1 p-4 bg-muted/50 rounded-lg space-y-4 overflow-y-auto">
-                {helpMessages.map((msg, index) => (
-                    <div key={index} className={`flex items-start gap-3 ${msg.role === 'user' ? 'justify-end' : ''}`}>
-                       {msg.role === 'bot' && (
-                           <Avatar className="h-8 w-8 bg-primary text-primary-foreground">
-                               <AvatarFallback><Bot className="h-5 w-5" /></AvatarFallback>
-                           </Avatar>
-                       )}
-                       <div className={`rounded-lg p-3 max-w-[80%] ${msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-background'}`}>
-                           <p className="text-sm">{msg.text}</p>
-                       </div>
-                       {msg.role === 'user' && (
-                            <Avatar className="h-8 w-8">
-                                <AvatarFallback><User className="h-5 w-5" /></AvatarFallback>
-                            </Avatar>
-                       )}
-                   </div>
-                ))}
-                {isBotLoading && (
-                    <div className="flex items-start gap-3">
-                        <Avatar className="h-8 w-8 bg-primary text-primary-foreground">
-                            <AvatarFallback><Bot className="h-5 w-5" /></AvatarFallback>
-                        </Avatar>
-                        <div className="bg-background rounded-lg p-3">
-                           <Loader2 className="h-5 w-5 animate-spin" />
-                        </div>
-                    </div>
-                )}
+        <Dialog open={isHelpOpen} onOpenChange={setHelpOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>AI Help Bot</DialogTitle>
+              <DialogDescription>
+                How can I help you today? Ask me anything about the Stellar Ambassador Program.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex flex-col h-96">
+              <div className="flex-1 p-4 bg-muted/50 rounded-lg space-y-4 overflow-y-auto">
+                  {helpMessages.map((msg, index) => (
+                      <div key={index} className={`flex items-start gap-3 ${msg.role === 'user' ? 'justify-end' : ''}`}>
+                         {msg.role === 'bot' && (
+                             <Avatar className="h-8 w-8 bg-primary text-primary-foreground">
+                                 <AvatarFallback><Bot className="h-5 w-5" /></AvatarFallback>
+                             </Avatar>
+                         )}
+                         <div className={`rounded-lg p-3 max-w-[80%] ${msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-background'}`}>
+                             <p className="text-sm">{msg.text}</p>
+                         </div>
+                         {msg.role === 'user' && (
+                              <Avatar className="h-8 w-8">
+                                  <AvatarFallback><User className="h-5 w-5" /></AvatarFallback>
+                              </Avatar>
+                         )}
+                     </div>
+                  ))}
+                  {isBotLoading && (
+                      <div className="flex items-start gap-3">
+                          <Avatar className="h-8 w-8 bg-primary text-primary-foreground">
+                              <AvatarFallback><Bot className="h-5 w-5" /></AvatarFallback>
+                          </Avatar>
+                          <div className="bg-background rounded-lg p-3">
+                             <Loader2 className="h-5 w-5 animate-spin" />
+                          </div>
+                      </div>
+                  )}
+              </div>
+              <div className="mt-4 flex gap-2">
+                  <Input 
+                    placeholder="Type your question..." 
+                    value={helpInput} 
+                    onChange={(e) => setHelpInput(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleSendHelpMessage()}
+                    disabled={isBotLoading}
+                  />
+                  <Button onClick={handleSendHelpMessage} disabled={isBotLoading}>Send</Button>
+              </div>
             </div>
-            <div className="mt-4 flex gap-2">
-                <Input 
-                  placeholder="Type your question..." 
-                  value={helpInput} 
-                  onChange={(e) => setHelpInput(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSendHelpMessage()}
-                  disabled={isBotLoading}
-                />
-                <Button onClick={handleSendHelpMessage} disabled={isBotLoading}>Send</Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </SidebarProvider>
+          </DialogContent>
+        </Dialog>
+      </SidebarProvider>
+    </UserProvider>
   );
 }

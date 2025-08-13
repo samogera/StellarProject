@@ -4,13 +4,15 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Calendar, Award, UserPlus, Mic, Star, HeartHandshake, ArrowRight } from "lucide-react";
+import { Calendar, Award, UserPlus, Mic, Star, HeartHandshake, ArrowRight, Coins } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { UserContext } from '@/context/user-context';
 
 export default function DashboardPage() {
   const [name, setName] = useState('Ambassador');
+  const { points } = useContext(UserContext);
 
   useEffect(() => {
     const savedName = localStorage.getItem('user-name');
@@ -63,7 +65,7 @@ export default function DashboardPage() {
             <Award className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">12,500 pts</div>
+            <div className="text-2xl font-bold">{points.toLocaleString()} pts</div>
             <p className="text-xs text-muted-foreground">Level: Mentor Star</p>
           </CardContent>
         </Card>
@@ -145,7 +147,7 @@ export default function DashboardPage() {
                         />
                         <path
                             className="text-primary"
-                            strokeDasharray="62, 100"
+                            strokeDasharray={`${(points/20000) * 100}, 100`}
                             d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                             fill="none"
                             stroke="currentColor"
@@ -156,8 +158,8 @@ export default function DashboardPage() {
                         <Star className="h-12 w-12 text-accent fill-accent" />
                     </div>
                 </div>
-                <p className="text-2xl font-semibold">12,500 / 20,000 PTS</p>
-                <p className="text-sm text-muted-foreground">7,500 points to the next level.</p>
+                <p className="text-2xl font-semibold">{points.toLocaleString()} / 20,000 PTS</p>
+                <p className="text-sm text-muted-foreground">{Math.max(0, 20000 - points).toLocaleString()} points to the next level.</p>
                 <Button asChild>
                     <Link href="/leaderboard">View Leaderboard <ArrowRight className="ml-2" /></Link>
                 </Button>

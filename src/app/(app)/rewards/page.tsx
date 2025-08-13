@@ -6,7 +6,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { useToast } from "@/hooks/use-toast";
 import { Coins } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { UserContext } from "@/context/user-context";
 
 const rewardsList = [
   { id: 1, title: 'Stellar T-Shirt', description: 'Official Stellar branded t-shirt.', points: 5000, image: 'branded t-shirt' },
@@ -18,13 +19,13 @@ const rewardsList = [
 ];
 
 export default function RewardsPage() {
-  const [userPoints, setUserPoints] = useState(12500); 
+  const { points, setPoints } = useContext(UserContext);
   const [redeemedIds, setRedeemedIds] = useState<number[]>([]);
   const { toast } = useToast();
 
   const handleRedeem = (reward: (typeof rewardsList)[0]) => {
-    if (userPoints >= reward.points && !redeemedIds.includes(reward.id)) {
-      setUserPoints(currentPoints => currentPoints - reward.points);
+    if (points >= reward.points && !redeemedIds.includes(reward.id)) {
+      setPoints(currentPoints => currentPoints - reward.points);
       setRedeemedIds(prev => [...prev, reward.id]);
       toast({
         title: "Reward Redeemed!",
@@ -45,7 +46,7 @@ export default function RewardsPage() {
                 <Coins className="h-6 w-6 text-accent" />
                 <div>
                     <p className="text-sm text-muted-foreground">Your Points</p>
-                    <p className="text-2xl font-bold">{userPoints.toLocaleString()}</p>
+                    <p className="text-2xl font-bold">{points.toLocaleString()}</p>
                 </div>
             </CardContent>
         </Card>
@@ -54,7 +55,7 @@ export default function RewardsPage() {
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {rewardsList.map((reward) => {
           const isRedeemed = redeemedIds.includes(reward.id);
-          const canAfford = userPoints >= reward.points;
+          const canAfford = points >= reward.points;
           return (
             <Card key={reward.id} className="flex flex-col">
               <CardHeader className="p-0">
