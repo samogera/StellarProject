@@ -1,7 +1,7 @@
 
 'use client'
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
@@ -38,7 +38,7 @@ export default function SettingsPage() {
             <p className="text-muted-foreground">Manage your account, appearance, and notification settings.</p>
         </div>
         
-        <div className="grid gap-8 md:grid-cols-3">
+        <div className="grid gap-x-8 gap-y-4 md:grid-cols-3">
             <div className="md:col-span-1">
                 <h2 className="text-lg font-semibold">General</h2>
                 <p className="text-sm text-muted-foreground">Update your public profile and account details.</p>
@@ -52,20 +52,20 @@ export default function SettingsPage() {
                     <CardContent>
                        <p className="text-sm text-muted-foreground">Your profile is managed on a separate page. Click the button below to make changes.</p>
                     </CardContent>
-                    <CardHeader>
+                    <CardFooter>
                         <Button asChild variant="outline">
                             <Link href="/profile">
                                 Go to Profile
                             </Link>
                         </Button>
-                    </CardHeader>
+                    </CardFooter>
                 </Card>
             </div>
         </div>
 
         <Separator />
 
-        <div className="grid gap-8 md:grid-cols-3">
+        <div className="grid gap-x-8 gap-y-4 md:grid-cols-3">
             <div className="md:col-span-1">
                  <h2 className="text-lg font-semibold">Appearance</h2>
                 <p className="text-sm text-muted-foreground">Customize the look and feel of the application.</p>
@@ -85,7 +85,7 @@ export default function SettingsPage() {
         
         <Separator />
 
-         <div className="grid gap-8 md:grid-cols-3">
+         <div className="grid gap-x-8 gap-y-4 md:grid-cols-3">
             <div className="md:col-span-1">
                  <h2 className="text-lg font-semibold">Notifications</h2>
                 <p className="text-sm text-muted-foreground">Choose how you want to be notified.</p>
@@ -125,14 +125,14 @@ export default function SettingsPage() {
                             <Switch id="in-app-notifications" checked={notificationPrefs.inApp} onCheckedChange={() => handlePreferenceChange('inApp')} />
                         </div>
                     </CardContent>
-                     <CardHeader>
+                     <CardFooter>
                         <Button onClick={handleSaveChanges}>Save Changes</Button>
-                    </CardHeader>
+                    </CardFooter>
                 </Card>
              </div>
         </div>
-
-
     </div>
   );
 }
+
+    

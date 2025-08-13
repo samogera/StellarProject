@@ -92,7 +92,8 @@ const seedDiscussions = async () => {
     ];
 
     mockDiscussions.forEach(post => {
-        const docRef = addDoc(discussionsRef, { ...post, createdAt: serverTimestamp() }).path;
+        const docRef = collection(db, "discussions").doc();
+        batch.set(docRef, { ...post, createdAt: serverTimestamp() });
     });
 
     await batch.commit();
@@ -111,7 +112,6 @@ export default function CommunityPage() {
             const querySnapshot = await getDocs(q);
              if (querySnapshot.empty) {
                 await seedDiscussions();
-                // Refetch after seeding
                 const updatedSnapshot = await getDocs(q);
                 const postsData = updatedSnapshot.docs.map(doc => ({
                     id: doc.id,
@@ -180,7 +180,7 @@ export default function CommunityPage() {
             <div>
                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-4">
                     <h2 className="text-2xl font-bold tracking-tight">Discussions</h2>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full sm:w-auto">
                          <div className="relative w-full sm:w-auto flex-grow sm:flex-grow-0">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input placeholder="Search discussions..." className="pl-9" />
@@ -189,7 +189,7 @@ export default function CommunityPage() {
                     </div>
                  </div>
                  <Tabs defaultValue="general" className="w-full">
-                    <TabsList>
+                    <TabsList className="w-full grid grid-cols-2 sm:grid-cols-4">
                         <TabsTrigger value="general">General</TabsTrigger>
                         <TabsTrigger value="events">Events</TabsTrigger>
                         <TabsTrigger value="tech">Tech</TabsTrigger>
@@ -350,7 +350,7 @@ function CreatePostDialog({ onPostCreated }: { onPostCreated: () => void }) {
     return (
         <Dialog open={isOpen} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button>
+                <Button className="w-full sm:w-auto">
                     <PlusCircle className="mr-2 h-4 w-4" />
                     Create Post
                 </Button>
@@ -393,3 +393,5 @@ function CreatePostDialog({ onPostCreated }: { onPostCreated: () => void }) {
         </Dialog>
     )
 }
+
+    

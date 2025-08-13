@@ -38,7 +38,6 @@ interface EventProposal {
 
 const seedEvents = async () => {
     const batch = writeBatch(db);
-    const eventsRef = collection(db, "events");
     const mockEvents = generateEventsData();
     mockEvents.forEach(event => {
         const docRef = collection(db, "events").doc();
@@ -90,11 +89,12 @@ export default function EventsPage() {
     const fetchEvents = async () => {
         setLoadingEvents(true);
       try {
-        const querySnapshot = await getDocs(query(collection(db, "events"), orderBy("date", "asc")));
+        const eventsRef = collection(db, "events");
+        const q = query(eventsRef, orderBy("date", "asc"));
+        const querySnapshot = await getDocs(q);
         if (querySnapshot.empty) {
             await seedEvents();
-            // Refetch after seeding
-            const updatedSnapshot = await getDocs(query(collection(db, "events"), orderBy("date", "asc")));
+            const updatedSnapshot = await getDocs(q);
              const eventsData = updatedSnapshot.docs.map(doc => {
                 const data = doc.data();
                 if (data.date && data.date.toDate) {
@@ -240,7 +240,7 @@ export default function EventsPage() {
                         upcomingEvents.map(event => {
                             const isRsvped = rsvpedEvents.includes(event.id);
                             return (
-                            <Card key={event.id} className="overflow-hidden flex flex-col group">
+                            <Card key={event.id} className="overflow-hidden flex flex-col group transition-all hover:shadow-lg">
                                 <div className="relative overflow-hidden">
                                     <Link href={`/events/${event.id}`}>
                                         <Image src={`https://source.unsplash.com/random/400x300/?${event.image.split(' ').join(',')}`} width={400} height={300} alt={event.title} className="object-cover h-48 w-full group-hover:scale-105 transition-transform duration-300" data-ai-hint={event.image} />
@@ -294,6 +294,7 @@ export default function EventsPage() {
                             <CardDescription>Track the approval status of your events here.</CardDescription>
                         </CardHeader>
                         <CardContent>
+                          <div className="overflow-x-auto">
                             <Table>
                                 <TableHeader>
                                     <TableRow>
@@ -330,6 +331,7 @@ export default function EventsPage() {
                                     )}
                                 </TableBody>
                             </Table>
+                          </div>
                         </CardContent>
                     </Card>
                 </div>
@@ -399,3 +401,5 @@ export default function EventsPage() {
         </div>
     )
 }
+
+    

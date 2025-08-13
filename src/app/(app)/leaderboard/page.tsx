@@ -66,7 +66,7 @@ export default function LeaderboardPage() {
 
       <div className="grid gap-4 md:grid-cols-3">
         {topThree.map((user, index) => (
-          <Card key={user.rank} className={`relative transition-all duration-300 ${user.rank === 1 ? 'border-accent shadow-lg shadow-accent/20' : ''} ${user.name === 'You' ? 'bg-accent/10' : ''}`}>
+          <Card key={user.rank} className={`relative transition-all duration-300 ${user.rank === 1 ? 'border-accent shadow-lg shadow-accent/20 scale-105' : 'hover:shadow-md'} ${user.name === 'You' ? 'bg-accent/10' : ''}`}>
             {user.rank === 1 && (
                 <>
                     <Crown className="absolute -top-3 -right-3 h-8 w-8 text-accent rotate-12" />
@@ -156,3 +156,5 @@ export default function LeaderboardPage() {
     </div>
   );
 }
+
+    

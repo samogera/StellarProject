@@ -22,6 +22,8 @@ export default function DashboardPage() {
     }
   }, []);
 
+  const progressPercentage = (points / 80000) * 100;
+
   return (
     <div className="space-y-8">
       <div className="space-y-2">
@@ -153,7 +155,7 @@ export default function DashboardPage() {
                         />
                         <path
                             className="text-primary transition-all duration-1000 ease-out"
-                            strokeDasharray={`${(points/80000) * 100}, 100`}
+                            strokeDasharray={`${progressPercentage}, 100`}
                             d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                             fill="none"
                             stroke="currentColor"
@@ -184,9 +186,9 @@ export default function DashboardPage() {
                         { name: 'Soroban Scholar', image: 'graduation cap', locked: true },
                         { name: 'Top Ambassador', image: 'gold medal', locked: true },
                     ].map((badge) => (
-                        <div key={badge.name} className="flex flex-col items-center gap-2 text-center">
-                            <div className={`relative rounded-full bg-muted p-2 border-4 ${badge.locked ? 'border-dashed border-muted-foreground/50' : 'border-accent animate-pulse'}`}>
-                                <Image src={`https://source.unsplash.com/random/100x100/?${badge.image.split(' ').join(',')}`} width={80} height={80} alt={badge.name} className={`rounded-full transition-all ${badge.locked ? 'opacity-50 grayscale' : ''}`} data-ai-hint={badge.image} />
+                        <div key={badge.name} className="flex flex-col items-center gap-2 text-center group">
+                            <div className={`relative rounded-full bg-muted p-2 border-4 ${badge.locked ? 'border-dashed border-muted-foreground/50' : 'border-accent group-hover:animate-pulse'}`}>
+                                <Image src={`https://source.unsplash.com/random/100x100/?${badge.image.split(' ').join(',')}`} width={80} height={80} alt={badge.name} className={`rounded-full transition-all group-hover:scale-105 ${badge.locked ? 'opacity-50 grayscale' : ''}`} data-ai-hint={badge.image} />
                                  {badge.locked && (
                                     <div className="absolute inset-0 bg-background/60 rounded-full flex items-center justify-center">
                                         <Lock className="w-8 h-8 text-muted-foreground" />
@@ -203,3 +205,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    
