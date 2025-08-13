@@ -1,11 +1,20 @@
 
+'use client';
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MessageSquare, Pin, Search, ThumbsUp } from "lucide-react";
+import { MessageSquare, Pin, Search, ThumbsUp, PlusCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { db } from "@/lib/firebase";
+import { addDoc, collection, getDocs, serverTimestamp, query, orderBy } from "firebase/firestore";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const announcements = [
     { 
@@ -23,22 +32,52 @@ const announcements = [
     }
 ];
 
-const discussions = {
-    general: [
-        { id: 1, author: 'Leo B.', avatar: 'professional man', title: 'Favorite part of the Stellar ecosystem?', likes: 12, comments: 5 },
-        { id: 2, author: 'Zoe A.', avatar: 'woman portrait', title: 'What are you building on Stellar?', likes: 8, comments: 3 },
-    ],
-    events: [
-        { id: 3, author: 'Kai C.', avatar: 'person smiling', title: 'Ideas for a virtual hackathon?', likes: 22, comments: 15 },
-    ],
-    tech: [
-        { id: 4, author: 'Max D.', avatar: 'developer headshot', title: 'Soroban smart contract best practices', likes: 45, comments: 18 },
-        { id: 5, author: 'Aria E.', avatar: 'tech conference speaker', title: 'Understanding SEP-24 vs SEP-6', likes: 19, comments: 7 },
-    ]
+interface DiscussionPost {
+    id: string;
+    author: string;
+    avatar: string;
+    title: string;
+    content: string;
+    category: 'general' | 'events' | 'tech' | 'random';
+    likes: number;
+    comments: number;
+    createdAt: any;
 }
 
 
 export default function CommunityPage() {
+    const [posts, setPosts] = useState<DiscussionPost[]>([]);
+    const [loading, setLoading] = useState(true);
+    const { toast } = useToast();
+
+    const fetchPosts = async () => {
+        setLoading(true);
+        try {
+            const q = query(collection(db, "discussions"), orderBy("createdAt", "desc"));
+            const querySnapshot = await getDocs(q);
+            const postsData = querySnapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            } as DiscussionPost));
+            setPosts(postsData);
+        } catch (error) {
+            console.error("Error fetching posts: ", error);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Could not fetch community discussions.",
+            });
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    useEffect(() => {
+        fetchPosts();
+    }, []);
+
+    const filterPosts = (category: string) => posts.filter(p => p.category === category);
+
   return (
     <div className="space-y-8">
       <div className="space-y-2">
@@ -77,7 +116,7 @@ export default function CommunityPage() {
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input placeholder="Search discussions..." className="pl-9" />
                         </div>
-                        <Button>Create Post</Button>
+                        <CreatePostDialog onPostCreated={fetchPosts} />
                     </div>
                  </div>
                  <Tabs defaultValue="general" className="w-full">
@@ -88,20 +127,16 @@ export default function CommunityPage() {
                         <TabsTrigger value="random">Random</TabsTrigger>
                     </TabsList>
                     <TabsContent value="general">
-                        <DiscussionList posts={discussions.general} />
+                        <DiscussionList posts={filterPosts('general')} loading={loading} />
                     </TabsContent>
                     <TabsContent value="events">
-                         <DiscussionList posts={discussions.events} />
+                         <DiscussionList posts={filterPosts('events')} loading={loading} />
                     </TabsContent>
                     <TabsContent value="tech">
-                         <DiscussionList posts={discussions.tech} />
+                         <DiscussionList posts={filterPosts('tech')} loading={loading} />
                     </TabsContent>
                     <TabsContent value="random">
-                        <Card>
-                            <CardContent className="h-48 flex items-center justify-center">
-                                <p className="text-muted-foreground">No discussions in this category yet.</p>
-                            </CardContent>
-                        </Card>
+                       <DiscussionList posts={filterPosts('random')} loading={loading} />
                     </TabsContent>
                 </Tabs>
             </div>
@@ -126,7 +161,27 @@ export default function CommunityPage() {
 }
 
 
-function DiscussionList({ posts }: { posts: (typeof discussions.general) }) {
+function DiscussionList({ posts, loading }: { posts: DiscussionPost[], loading: boolean }) {
+    if (loading) {
+        return (
+            <div className="space-y-4">
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-24 w-full" />
+            </div>
+        )
+    }
+
+    if (posts.length === 0) {
+        return (
+            <Card>
+                <CardContent className="h-48 flex items-center justify-center">
+                    <p className="text-muted-foreground">No discussions in this category yet.</p>
+                </CardContent>
+            </Card>
+        )
+    }
+
     return (
          <Card>
             <CardContent className="p-0">
@@ -156,5 +211,108 @@ function DiscussionList({ posts }: { posts: (typeof discussions.general) }) {
                 </div>
             </CardContent>
         </Card>
+    )
+}
+
+function CreatePostDialog({ onPostCreated }: { onPostCreated: () => void }) {
+    const [isOpen, setOpen] = useState(false);
+    const [title, setTitle] = useState('');
+    const [content, setContent] = useState('');
+    const [category, setCategory] = useState('general');
+    const [isSubmitting, setSubmitting] = useState(false);
+    const { toast } = useToast();
+    const [userName, setUserName] = useState('Stellar Ambassador');
+    
+    useEffect(() => {
+        const name = localStorage.getItem('user-name') || 'Stellar Ambassador';
+        setUserName(name);
+    }, []);
+
+    const handleSubmit = async () => {
+        if (!title || !content) {
+            toast({
+                variant: 'destructive',
+                title: 'Missing Fields',
+                description: 'Please provide a title and content for your post.',
+            });
+            return;
+        }
+        setSubmitting(true);
+        try {
+            await addDoc(collection(db, 'discussions'), {
+                title,
+                content,
+                category,
+                author: userName,
+                avatar: 'user', 
+                likes: 0,
+                comments: 0,
+                createdAt: serverTimestamp(),
+            });
+            toast({
+                title: 'Post Created!',
+                description: 'Your discussion has been successfully posted.',
+            });
+            onPostCreated();
+            setOpen(false);
+            setTitle('');
+            setContent('');
+            setCategory('general');
+        } catch (error) {
+            console.error(error);
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'Failed to create post. Please try again.',
+            });
+        } finally {
+            setSubmitting(false);
+        }
+    }
+
+    return (
+        <Dialog open={isOpen} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <Button>
+                    <PlusCircle className="mr-2" />
+                    Create Post
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Create a New Discussion Post</DialogTitle>
+                    <DialogDescription>
+                        Share your thoughts with the community. Choose a relevant category to help others find your post.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                    <Input 
+                        placeholder="Post Title" 
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)} 
+                    />
+                    <Textarea 
+                        placeholder="What's on your mind?" 
+                        value={content}
+                        onChange={(e) => setContent(e.target.value)}
+                        rows={5}
+                    />
+                     <Tabs defaultValue="general" onValueChange={(value) => setCategory(value)}>
+                        <TabsList>
+                            <TabsTrigger value="general">General</TabsTrigger>
+                            <TabsTrigger value="events">Events</TabsTrigger>
+                            <TabsTrigger value="tech">Tech</TabsTrigger>
+                            <TabsTrigger value="random">Random</TabsTrigger>
+                        </TabsList>
+                    </Tabs>
+                </div>
+                <DialogFooter>
+                    <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+                    <Button onClick={handleSubmit} disabled={isSubmitting}>
+                        {isSubmitting ? 'Posting...' : 'Post'}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     )
 }
