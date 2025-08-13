@@ -7,14 +7,16 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
-import { addDoc, collection, getDocs, query, serverTimestamp, where, orderBy } from "firebase/firestore";
+import { addDoc, collection, getDocs, query, serverTimestamp, where, orderBy, writeBatch } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import Image from "next/image";
-import { MapPin, Calendar, Users, CheckCircle } from "lucide-react";
+import { MapPin, Calendar, Users, CheckCircle, Ticket } from "lucide-react";
+import { generateEventsData } from "@/lib/mock-data";
+
 
 interface Event {
   id: string;
@@ -24,6 +26,7 @@ interface Event {
   attendees: number;
   image: string;
   isOnline: boolean;
+  registrationLink: string;
 }
 
 interface EventProposal {
@@ -32,6 +35,18 @@ interface EventProposal {
     submittedAt: any;
     status: 'pending' | 'approved' | 'rejected';
 }
+
+const seedEvents = async () => {
+    const batch = writeBatch(db);
+    const eventsRef = collection(db, "events");
+    const mockEvents = generateEventsData();
+    mockEvents.forEach(event => {
+        const docRef = collection(db, "events").doc();
+        batch.set(docRef, event);
+    });
+    await batch.commit();
+}
+
 
 export default function EventsPage() {
     const [title, setTitle] = useState('');
@@ -76,18 +91,28 @@ export default function EventsPage() {
         setLoadingEvents(true);
       try {
         const querySnapshot = await getDocs(query(collection(db, "events"), orderBy("date", "asc")));
-        const eventsData = querySnapshot.docs.map(doc => {
-            const data = doc.data();
-             // Convert timestamp to string if needed
-            if (data.date && data.date.toDate) {
-                data.date = data.date.toDate().toISOString();
-            }
-            return {
-                id: doc.id,
-                ...data
-            } as Event;
-        });
-        setUpcomingEvents(eventsData);
+        if (querySnapshot.empty) {
+            await seedEvents();
+            // Refetch after seeding
+            const updatedSnapshot = await getDocs(query(collection(db, "events"), orderBy("date", "asc")));
+             const eventsData = updatedSnapshot.docs.map(doc => {
+                const data = doc.data();
+                if (data.date && data.date.toDate) {
+                    data.date = data.date.toDate().toISOString();
+                }
+                return { id: doc.id, ...data } as Event;
+            });
+            setUpcomingEvents(eventsData);
+        } else {
+            const eventsData = querySnapshot.docs.map(doc => {
+                const data = doc.data();
+                if (data.date && data.date.toDate) {
+                    data.date = data.date.toDate().toISOString();
+                }
+                return { id: doc.id, ...data } as Event;
+            });
+            setUpcomingEvents(eventsData);
+        }
       } catch (error) {
         console.error("Error fetching events: ", error);
         toast({
@@ -149,7 +174,7 @@ export default function EventsPage() {
             // Reset form and refetch proposals
             setTitle('');
             setDescription('');
-setDate('');
+            setDate('');
             setTime('');
             setLocation('');
             fetchProposals(userName);
@@ -374,3 +399,5 @@ setDate('');
         </div>
     )
 }
+
+    

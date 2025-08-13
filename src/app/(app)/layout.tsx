@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, UserPlus, HelpCircle, User, Bot, Loader2, HeartHandshake, Gift, Settings, Users, ChevronDown, Trophy, Bell, Calendar, PlusCircle } from 'lucide-react';
+import { LayoutDashboard, UserPlus, HelpCircle, User, Bot, Loader2, HeartHandshake, Gift, Settings, Users, ChevronDown, Trophy, Bell, Calendar } from 'lucide-react';
 
 import {
   SidebarProvider,
@@ -109,7 +109,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   const getPageTitle = () => {
     const currentPath = pathname === '/' ? '/dashboard' : pathname;
-    const allItems = [...menuItems, ...communityItems, ...secondaryMenuItems, { href: '/events', label: 'Events' }];
+    const allItems = [...menuItems, ...communityItems, ...secondaryMenuItems, { href: '/events', label: 'Events' }, { href: '/calendar', label: 'Calendar' }];
     
     if (pathname.startsWith('/events/')) return 'Event Details';
     if (pathname.startsWith('/mentorship/')) return 'Book a Session';
@@ -232,6 +232,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                           )}
                       </DropdownMenuContent>
                   </DropdownMenu>
+                   <Button asChild variant="ghost" size="icon">
+                    <Link href="/calendar">
+                      <Calendar className="h-5 w-5" />
+                      <span className="sr-only">Calendar</span>
+                    </Link>
+                  </Button>
                   <Button asChild variant="ghost" size="icon">
                     <Link href="/leaderboard">
                       <Trophy className="h-5 w-5" />
@@ -331,3 +337,5 @@ function HelpBot() {
      </Sheet>
   )
 }
+
+    

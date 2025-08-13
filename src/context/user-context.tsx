@@ -22,14 +22,15 @@ const UserProvider = ({ children }: { children: ReactNode }) => {
             setPoints(parseInt(savedPoints, 10));
         } else {
             // Set initial points if none are saved
-            setPoints(50000);
+            setPoints(85000);
         }
     }, []);
 
     useEffect(() => {
         // This effect runs when `points` changes, and saves it to localStorage.
         // We check if points is not the initial hydration value to avoid overwriting on load.
-        if (points !== 0) {
+        // Using a threshold to avoid saving during initial hydration from 0
+        if (points > 0) {
             localStorage.setItem('user-points', points.toString());
         }
     }, [points]);
@@ -43,3 +44,5 @@ const UserProvider = ({ children }: { children: ReactNode }) => {
 };
 
 export { UserContext, UserProvider };
+
+    

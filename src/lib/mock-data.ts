@@ -1,4 +1,5 @@
 
+
 export const generateLeaderboardData = (count: number) => {
   const data = [];
   const levels = [
@@ -27,7 +28,7 @@ export const generateLeaderboardData = (count: number) => {
       id: 'user-you',
       rank: 1, 
       name: 'You', 
-      points: 50000, 
+      points: 85000, 
       level: 'Community Hero', 
       avatarSeed: 'You', // Use a consistent seed for 'You'
       country: 'Kenya',
@@ -65,3 +66,64 @@ export const generateLeaderboardData = (count: number) => {
   }
   return data;
 };
+
+
+export const generateEventsData = () => {
+    const today = new Date();
+    return [
+        {
+            title: 'Stellar Meridian 2024',
+            description: 'The official annual Stellar conference. Join the ecosystem for two days of learning, collaboration, and celebration.',
+            date: new Date(today.getFullYear(), 9, 18), // Oct 18
+            time: '9:00 AM - 5:00 PM',
+            location: 'Madrid, Spain',
+            organizer: 'Stellar Development Foundation',
+            organizerAvatar: 'SDF',
+            attendees: 1250,
+            image: 'major conference',
+            isOnline: false,
+            registrationLink: 'https://meridian.stellar.org/',
+        },
+        {
+            title: 'Soroban Smart Contracts Workshop',
+            description: 'A deep-dive workshop for developers looking to build smart contracts on Soroban. No prior experience required.',
+            date: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 14), // 2 weeks from now
+            time: '11:00 AM - 1:00 PM',
+            location: 'Online (Zoom)',
+            organizer: 'Stellar DevRel',
+            organizerAvatar: 'devrel',
+            attendees: 350,
+            image: 'coding workshop',
+            isOnline: true,
+            registrationLink: 'https://lu.ma/soroban-workshop',
+        },
+        {
+            title: 'Nairobi Stellar Meetup: DeFi on Stellar',
+            description: 'Join the Nairobi Stellar community to discuss the latest trends in DeFi and explore projects building on Stellar.',
+            date: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 21), // 3 weeks from now
+            time: '6:00 PM - 8:00 PM',
+            location: 'Nairobi Garage, Kilimani',
+            organizer: 'Aria C.',
+            organizerAvatar: 'Aria C.',
+            attendees: 85,
+            image: 'tech meetup',
+            isOnline: false,
+            registrationLink: 'https://www.meetup.com/stellar-nairobi/',
+        },
+         {
+            title: 'Intro to Asset Issuance on Stellar',
+            description: 'Learn how to create, issue, and manage custom assets on the Stellar network in this beginner-friendly session.',
+            date: new Date(today.getFullYear(), today.getMonth() + 1, 5), // 5th of next month
+            time: '2:00 PM - 3:00 PM',
+            location: 'Online (YouTube)',
+            organizer: 'Stellar University',
+            organizerAvatar: 'university',
+            attendees: 500,
+            image: 'online webinar',
+            isOnline: true,
+            registrationLink: 'https://youtube.com/stellar',
+        }
+    ];
+}
+
+    

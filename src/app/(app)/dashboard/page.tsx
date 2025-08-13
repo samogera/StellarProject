@@ -31,8 +31,6 @@ export default function DashboardPage() {
       
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           <CryptoPriceCard coinId="stellar" coinName="Stellar" symbol="XLM" />
-          <CryptoPriceCard coinId="bitcoin" coinName="Bitcoin" symbol="BTC" />
-          <CryptoPriceCard coinId="ethereum" coinName="Ethereum" symbol="ETH" />
       </div>
 
 
@@ -155,7 +153,7 @@ export default function DashboardPage() {
                         />
                         <path
                             className="text-primary"
-                            strokeDasharray={`${(points/20000) * 100}, 100`}
+                            strokeDasharray={`${(points/80000) * 100}, 100`}
                             d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                             fill="none"
                             stroke="currentColor"
@@ -166,8 +164,8 @@ export default function DashboardPage() {
                         <Star className="h-12 w-12 text-accent fill-accent" />
                     </div>
                 </div>
-                <p className="text-2xl font-semibold">{points.toLocaleString()} / 20,000 PTS</p>
-                <p className="text-sm text-muted-foreground">{Math.max(0, 20000 - points).toLocaleString()} points to the next level.</p>
+                <p className="text-2xl font-semibold">{points.toLocaleString()} / 80,000 PTS</p>
+                <p className="text-sm text-muted-foreground">{Math.max(0, 80000 - points).toLocaleString()} points to the next level.</p>
                 <Button asChild>
                     <Link href="/leaderboard">View Leaderboard <ArrowRight className="ml-2" /></Link>
                 </Button>
@@ -201,3 +199,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    
