@@ -180,7 +180,7 @@ export default function DashboardPage() {
                     ].map((badge) => (
                         <div key={badge.name} className="flex flex-col items-center gap-2 text-center">
                             <div className={`relative rounded-full bg-muted p-2 border-4 ${badge.locked ? 'border-dashed border-muted-foreground/50' : 'border-accent animate-pulse'}`}>
-                                <Image src={`https://placehold.co/100x100.png`} width={80} height={80} alt={badge.name} className={`rounded-full ${badge.locked ? 'opacity-50 grayscale' : ''}`} data-ai-hint={badge.image} />
+                                <Image src={`https://source.unsplash.com/random/100x100/?${badge.image.split(' ').join(',')}`} width={80} height={80} alt={badge.name} className={`rounded-full ${badge.locked ? 'opacity-50 grayscale' : ''}`} data-ai-hint={badge.image} />
                                  {badge.locked && <div className="absolute inset-0 bg-background/50 rounded-full flex items-center justify-center" />}
                             </div>
                             <span className="text-sm font-medium">{badge.name}</span>

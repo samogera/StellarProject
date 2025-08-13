@@ -25,7 +25,7 @@ export default function ResourcesPage() {
           <Card key={resource.title} className="flex flex-col">
             <CardHeader>
               <div className="aspect-video relative mb-4">
-                <Image src={`https://placehold.co/600x400.png`} fill alt={resource.title} className="rounded-md object-cover" data-ai-hint={resource.image} />
+                <Image src={`https://source.unsplash.com/random/600x400/?${resource.image.split(' ').join(',')}`} fill alt={resource.title} className="rounded-md object-cover" data-ai-hint={resource.image} />
               </div>
               <CardTitle>{resource.title}</CardTitle>
               <CardDescription>{resource.description}</CardDescription>

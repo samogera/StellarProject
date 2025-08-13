@@ -196,7 +196,7 @@ export default function EventsPage() {
                         <Card key={event.id} className="overflow-hidden">
                             <div className="flex flex-col sm:flex-row">
                                 <div className="sm:w-1/3 bg-muted">
-                                    <Image src={`https://placehold.co/400x300.png`} width={400} height={300} alt={event.title} className="object-cover h-full w-full" data-ai-hint={event.image} />
+                                    <Image src={`https://source.unsplash.com/random/400x300/?${event.image.split(' ').join(',')}`} width={400} height={300} alt={event.title} className="object-cover h-full w-full" data-ai-hint={event.image} />
                                 </div>
                                 <div className="flex-1">
                                     <CardHeader>

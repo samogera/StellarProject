@@ -23,7 +23,7 @@ export default function ProfileForm() {
   const [bio, setBio] = useState("Passionate about decentralization and building the future on Stellar.");
   const [skills, setSkills] = useState(['DeFi', 'Soroban', 'Community Building', 'Event Planning']);
   const [newSkill, setNewSkill] = useState('');
-  const [avatarPreview, setAvatarPreview] = useState("https://placehold.co/100x100.png");
+  const [avatarPreview, setAvatarPreview] = useState("https://source.unsplash.com/random/100x100/?female,developer");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();

@@ -17,7 +17,7 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 
 export default function UserNav() {
-  const [avatar, setAvatar] = useState("https://placehold.co/100x100.png");
+  const [avatar, setAvatar] = useState("https://source.unsplash.com/random/100x100/?female,developer");
   const [name, setName] = useState("Stellar Ambassador");
 
   useEffect(() => {

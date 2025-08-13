@@ -44,7 +44,7 @@ export default function MentorBookingPage({ params }: { params: { mentorId: stri
             <Card className="sticky top-20">
                 <CardHeader className="items-center text-center">
                     <Avatar className="h-24 w-24 border-4 border-background ring-2 ring-primary">
-                        <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint={mentor.avatar} />
+                        <AvatarImage src={`https://source.unsplash.com/random/100x100/?${mentor.avatar.split(' ').join(',')}`} data-ai-hint={mentor.avatar} />
                         <AvatarFallback>{mentor.name.slice(0,2)}</AvatarFallback>
                     </Avatar>
                     <CardTitle className="pt-2">{mentor.name}</CardTitle>

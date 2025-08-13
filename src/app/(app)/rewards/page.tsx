@@ -60,7 +60,7 @@ export default function RewardsPage() {
             <Card key={reward.id} className="flex flex-col">
               <CardHeader className="p-0">
                   <div className="aspect-video relative">
-                      <Image src={`https://placehold.co/600x400.png`} fill alt={reward.title} className="rounded-t-lg object-cover" data-ai-hint={reward.image} />
+                      <Image src={`https://source.unsplash.com/random/600x400/?${reward.image.split(' ').join(',')}`} fill alt={reward.title} className="rounded-t-lg object-cover" data-ai-hint={reward.image} />
                   </div>
                   <div className="p-6">
                       <CardTitle>{reward.title}</CardTitle>
