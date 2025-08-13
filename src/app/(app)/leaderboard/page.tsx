@@ -6,21 +6,20 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Crown, Trophy, Search } from "lucide-react";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useContext } from "react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { generateLeaderboardData } from "@/lib/mock-data";
+import { UserContext } from "@/context/user-context";
 
-const allUsers = generateLeaderboardData(100);
-const allLevels = ['All', ...new Set(allUsers.map(u => u.level))];
-const allCountries = ['All', ...new Set(allUsers.map(u => u.country))];
-
+const allUsersRaw = generateLeaderboardData(100);
 
 export default function LeaderboardPage() {
     const [levelFilter, setLevelFilter] = useState('All');
     const [countryFilter, setCountryFilter] = useState('All');
     const [skillSearch, setSkillSearch] = useState('');
     const [userAvatar, setUserAvatar] = useState('https://api.dicebear.com/8.x/lorelei/svg?seed=You');
+    const { points } = useContext(UserContext);
 
     useEffect(() => {
         const savedAvatar = localStorage.getItem('user-avatar');
@@ -29,6 +28,17 @@ export default function LeaderboardPage() {
         }
     }, []);
 
+    const allUsers = useMemo(() => {
+        const updatedUsers = allUsersRaw.map(user => {
+            if (user.id === 'user-you') {
+                return { ...user, points: points };
+            }
+            return user;
+        });
+        return updatedUsers.sort((a, b) => b.points - a.points).map((user, index) => ({...user, rank: index + 1}));
+    }, [points]);
+
+
     const filteredLeaderboard = useMemo(() => {
         return allUsers.filter(user => {
             const levelMatch = levelFilter === 'All' || user.level === levelFilter;
@@ -36,7 +46,7 @@ export default function LeaderboardPage() {
             const skillMatch = skillSearch === '' || user.skills.some(skill => skill.toLowerCase().includes(skillSearch.toLowerCase()));
             return levelMatch && countryMatch && skillMatch;
         });
-    }, [levelFilter, countryFilter, skillSearch]);
+    }, [allUsers, levelFilter, countryFilter, skillSearch]);
 
   const getAvatarUrl = (user: (typeof allUsers)[0]) => {
     if (user.name === 'You') {
@@ -44,6 +54,8 @@ export default function LeaderboardPage() {
     }
     return `https://api.dicebear.com/8.x/lorelei/svg?seed=${user.avatarSeed}`;
   }
+  
+  const topThree = allUsers.slice(0, 3);
 
   return (
     <div className="space-y-6">
@@ -53,7 +65,7 @@ export default function LeaderboardPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        {allUsers.slice(0, 3).map(user => (
+        {topThree.map(user => (
           <Card key={user.rank} className={`relative ${user.rank === 1 ? 'border-accent shadow-lg' : ''}`}>
             {user.rank === 1 && <Crown className="absolute -top-3 -right-3 h-8 w-8 text-accent rotate-12" />}
             <CardContent className="pt-6 flex flex-col items-center gap-2">
@@ -83,12 +95,12 @@ export default function LeaderboardPage() {
                         onChange={(e) => setSkillSearch(e.target.value)}
                     />
                 </div>
-                 <Select value={levelFilter} onValueChange={setLevelFilter}>
+                <Select value={levelFilter} onValueChange={setLevelFilter}>
                     <SelectTrigger className="sm:w-1/3">
                         <SelectValue placeholder="Filter by level" />
                     </SelectTrigger>
                     <SelectContent>
-                        {allLevels.map(level => <SelectItem key={level} value={level}>{level}</SelectItem>)}
+                        {['All', ...new Set(allUsers.map(u => u.level))].map(level => <SelectItem key={level} value={level}>{level}</SelectItem>)}
                     </SelectContent>
                 </Select>
                 <Select value={countryFilter} onValueChange={setCountryFilter}>
@@ -96,7 +108,7 @@ export default function LeaderboardPage() {
                         <SelectValue placeholder="Filter by country" />
                     </SelectTrigger>
                     <SelectContent>
-                        {allCountries.map(country => <SelectItem key={country} value={country}>{country}</SelectItem>)}
+                        {['All', ...new Set(allUsers.map(u => u.country))].map(country => <SelectItem key={country} value={country}>{country}</SelectItem>)}
                     </SelectContent>
                 </Select>
             </div>

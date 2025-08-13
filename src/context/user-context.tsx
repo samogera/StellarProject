@@ -14,25 +14,24 @@ const UserContext = createContext<UserContextType>({
 });
 
 const UserProvider = ({ children }: { children: ReactNode }) => {
-    const [points, setPoints] = useState<number>(0);
+    const [points, setPoints] = useState<number>(35000);
+    const [isInitialized, setIsInitialized] = useState(false);
 
     useEffect(() => {
         const savedPoints = localStorage.getItem('user-points');
         if (savedPoints) {
             setPoints(parseInt(savedPoints, 10));
-        } else {
-            // Set initial points to match leaderboard mock data for "You"
-            setPoints(35000);
         }
+        setIsInitialized(true);
     }, []);
 
     useEffect(() => {
         // This effect runs when `points` changes, and saves it to localStorage.
-        // We check if points is not the initial hydration value to avoid overwriting on load.
-        if (points !== 0) { 
+        // We check if the component has been initialized to avoid overwriting on load.
+        if (isInitialized) {
             localStorage.setItem('user-points', points.toString());
         }
-    }, [points]);
+    }, [points, isInitialized]);
     
 
     return (
