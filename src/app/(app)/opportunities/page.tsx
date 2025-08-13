@@ -3,18 +3,20 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
-import { Sparkles, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
+import Link from "next/link";
 
 interface Opportunity {
     id: string;
     title: string;
     description: string;
     category: string;
+    link?: string;
 }
 
 export default function OpportunitiesPage() {
@@ -76,8 +78,11 @@ export default function OpportunitiesPage() {
                                     <p className="text-sm text-muted-foreground">{op.description}</p>
                                 </CardContent>
                                  <CardFooter>
-                                    <Button variant="secondary" className="w-full">
-                                        Learn More <ArrowRight className="ml-2 h-4 w-4" />
+                                    <Button asChild variant="secondary" className="w-full" disabled={!op.link}>
+                                        <Link href={op.link || '#'} target="_blank" rel="noopener noreferrer">
+                                            {op.link ? 'Apply Now' : 'Link not available'}
+                                            {op.link && <ArrowRight className="ml-2 h-4 w-4" />}
+                                        </Link>
                                     </Button>
                                 </CardFooter>
                             </Card>
