@@ -28,7 +28,7 @@ export const generateLeaderboardData = (count: number) => {
       id: 'user-you',
       rank: 1, 
       name: 'You', 
-      points: 85000, 
+      points: 35000, 
       level: 'Community Hero', 
       avatarSeed: 'You', // Use a consistent seed for 'You'
       country: 'Kenya',
@@ -125,5 +125,3 @@ export const generateEventsData = () => {
         }
     ];
 }
-
-    

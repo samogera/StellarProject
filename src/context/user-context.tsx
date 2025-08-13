@@ -22,7 +22,7 @@ const UserProvider = ({ children }: { children: ReactNode }) => {
             setPoints(parseInt(savedPoints, 10));
         } else {
             // Set initial points to match leaderboard mock data for "You"
-            setPoints(85000);
+            setPoints(35000);
         }
     }, []);
 
