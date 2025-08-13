@@ -13,6 +13,7 @@ import { db } from "@/lib/firebase";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { ArrowLeft, Star } from "lucide-react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useState } from "react";
 
 // Mock data, this would come from an API
@@ -27,7 +28,8 @@ const mentor = {
 
 const availableTimes = ['09:00 AM', '10:00 AM', '02:00 PM', '03:00 PM'];
 
-export default function MentorBookingPage({ params }: { params: { mentorId: string } }) {
+export default function MentorBookingPage() {
+  const params = useParams<{ mentorId: string }>();
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [selectedTime, setSelectedTime] = useState<string | undefined>();
   const [goals, setGoals] = useState('');
