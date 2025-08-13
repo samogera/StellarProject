@@ -4,7 +4,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Calendar, Award, UserPlus, Mic, Star, HeartHandshake, ArrowRight } from "lucide-react";
+import { Calendar, Award, UserPlus, Mic, Star, HeartHandshake, ArrowRight, Lock } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useContext, useEffect, useState } from "react";
@@ -152,7 +152,7 @@ export default function DashboardPage() {
                             strokeWidth="3"
                         />
                         <path
-                            className="text-primary"
+                            className="text-primary transition-all duration-1000 ease-out"
                             strokeDasharray={`${(points/80000) * 100}, 100`}
                             d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                             fill="none"
@@ -186,8 +186,12 @@ export default function DashboardPage() {
                     ].map((badge) => (
                         <div key={badge.name} className="flex flex-col items-center gap-2 text-center">
                             <div className={`relative rounded-full bg-muted p-2 border-4 ${badge.locked ? 'border-dashed border-muted-foreground/50' : 'border-accent animate-pulse'}`}>
-                                <Image src={`https://source.unsplash.com/random/100x100/?${badge.image.split(' ').join(',')}`} width={80} height={80} alt={badge.name} className={`rounded-full ${badge.locked ? 'opacity-50 grayscale' : ''}`} data-ai-hint={badge.image} />
-                                 {badge.locked && <div className="absolute inset-0 bg-background/50 rounded-full flex items-center justify-center" />}
+                                <Image src={`https://source.unsplash.com/random/100x100/?${badge.image.split(' ').join(',')}`} width={80} height={80} alt={badge.name} className={`rounded-full transition-all ${badge.locked ? 'opacity-50 grayscale' : ''}`} data-ai-hint={badge.image} />
+                                 {badge.locked && (
+                                    <div className="absolute inset-0 bg-background/60 rounded-full flex items-center justify-center">
+                                        <Lock className="w-8 h-8 text-muted-foreground" />
+                                    </div>
+                                 )}
                             </div>
                             <span className="text-sm font-medium">{badge.name}</span>
                         </div>
@@ -199,5 +203,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    

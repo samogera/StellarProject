@@ -65,11 +65,16 @@ export default function LeaderboardPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        {topThree.map(user => (
-          <Card key={user.rank} className={`relative ${user.rank === 1 ? 'border-accent shadow-lg' : ''}`}>
-            {user.rank === 1 && <Crown className="absolute -top-3 -right-3 h-8 w-8 text-accent rotate-12" />}
+        {topThree.map((user, index) => (
+          <Card key={user.rank} className={`relative transition-all duration-300 ${user.rank === 1 ? 'border-accent shadow-lg shadow-accent/20' : ''} ${user.name === 'You' ? 'bg-accent/10' : ''}`}>
+            {user.rank === 1 && (
+                <>
+                    <Crown className="absolute -top-3 -right-3 h-8 w-8 text-accent rotate-12" />
+                    <div className="absolute inset-0 bg-gradient-to-br from-accent/10 to-transparent rounded-lg" />
+                </>
+            )}
             <CardContent className="pt-6 flex flex-col items-center gap-2">
-                <Trophy className={`h-8 w-8 ${user.rank === 1 ? 'text-accent' : user.rank === 2 ? 'text-muted-foreground/80' : 'text-amber-700/80' }`} />
+                <Trophy className={`h-8 w-8 transition-colors ${user.rank === 1 ? 'text-accent' : user.rank === 2 ? 'text-slate-400' : 'text-amber-600' }`} />
                 <Avatar className="h-20 w-20 border-4 border-background ring-2 ring-border">
                   <AvatarImage src={getAvatarUrl(user)} alt={user.name} />
                   <AvatarFallback>{user.name.slice(0,2)}</AvatarFallback>
@@ -86,7 +91,7 @@ export default function LeaderboardPage() {
             <CardTitle>All Rankings</CardTitle>
             <CardDescription>Filter by level, country, or search by skills.</CardDescription>
             <div className="flex flex-col gap-4 pt-4 sm:flex-row">
-                <div className="relative sm:w-1/3">
+                <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input 
                         placeholder="Search by skill..." 
@@ -96,7 +101,7 @@ export default function LeaderboardPage() {
                     />
                 </div>
                 <Select value={levelFilter} onValueChange={setLevelFilter}>
-                    <SelectTrigger className="sm:w-1/3">
+                    <SelectTrigger className="sm:w-[180px]">
                         <SelectValue placeholder="Filter by level" />
                     </SelectTrigger>
                     <SelectContent>
@@ -104,7 +109,7 @@ export default function LeaderboardPage() {
                     </SelectContent>
                 </Select>
                 <Select value={countryFilter} onValueChange={setCountryFilter}>
-                    <SelectTrigger className="sm:w-1/3">
+                    <SelectTrigger className="sm:w-[180px]">
                         <SelectValue placeholder="Filter by country" />
                     </SelectTrigger>
                     <SelectContent>
@@ -114,6 +119,7 @@ export default function LeaderboardPage() {
             </div>
         </CardHeader>
         <CardContent>
+         <div className="w-full overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -144,6 +150,7 @@ export default function LeaderboardPage() {
               ))}
             </TableBody>
           </Table>
+         </div>
         </CardContent>
       </Card>
     </div>

@@ -180,8 +180,8 @@ export default function CommunityPage() {
             <div>
                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-4">
                     <h2 className="text-2xl font-bold tracking-tight">Discussions</h2>
-                    <div className="flex gap-2">
-                         <div className="relative w-full sm:w-auto">
+                    <div className="flex flex-wrap gap-2">
+                         <div className="relative w-full sm:w-auto flex-grow sm:flex-grow-0">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input placeholder="Search discussions..." className="pl-9" />
                         </div>

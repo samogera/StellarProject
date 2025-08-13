@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import Image from "next/image";
-import { MapPin, Calendar, Users, CheckCircle, Ticket } from "lucide-react";
+import { MapPin, Calendar, Users, CheckCircle } from "lucide-react";
 import { generateEventsData } from "@/lib/mock-data";
 
 
@@ -399,5 +399,3 @@ export default function EventsPage() {
         </div>
     )
 }
-
-    
