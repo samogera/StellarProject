@@ -4,7 +4,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Coins } from "lucide-react";
+import { Coins, CheckCircle } from "lucide-react";
 import Image from "next/image";
 import { useContext, useState } from "react";
 import { UserContext } from "@/context/user-context";
@@ -25,12 +25,32 @@ export default function RewardsPage() {
 
   const handleRedeem = (reward: (typeof rewardsList)[0]) => {
     if (points >= reward.points && !redeemedIds.includes(reward.id)) {
-      setPoints(currentPoints => currentPoints - reward.points);
+      setPoints(currentPoints => {
+          const newPoints = currentPoints - reward.points;
+          // Check for level up
+          if (Math.floor(currentPoints / 5000) > Math.floor(newPoints / 5000)) {
+              window.dispatchEvent(new CustomEvent('new-notification', {
+                  detail: {
+                    title: "Level Up!",
+                    description: "You've reached a new level! Check the dashboard for your new badge.",
+                    time: "Just now"
+                  }
+              }));
+          }
+          return newPoints;
+      });
       setRedeemedIds(prev => [...prev, reward.id]);
       toast({
         title: "Reward Redeemed!",
         description: `You have successfully redeemed the ${reward.title}.`,
       });
+      window.dispatchEvent(new CustomEvent('new-notification', {
+          detail: {
+            title: "Points Redeemed",
+            description: `You spent ${reward.points.toLocaleString()} points on a ${reward.title}.`,
+            time: "Just now"
+          }
+      }));
     }
   };
 
@@ -78,7 +98,7 @@ export default function RewardsPage() {
                     disabled={isRedeemed || !canAfford}
                     onClick={() => handleRedeem(reward)}
                   >
-                    {isRedeemed ? 'Redeemed' : !canAfford ? 'Not Enough Points' : 'Redeem'}
+                    {isRedeemed ? <><CheckCircle className="mr-2"/> Redeemed</> : !canAfford ? 'Not Enough Points' : 'Redeem'}
                   </Button>
               </CardFooter>
             </Card>

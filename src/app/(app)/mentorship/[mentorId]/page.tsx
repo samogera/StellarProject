@@ -45,21 +45,32 @@ export default function MentorBookingPage({ params }: { params: { mentorId: stri
     }
     setSubmitting(true);
     try {
+        const bookingDate = selectedDate.toISOString().split('T')[0];
         await addDoc(collection(db, 'bookings'), {
             mentorId: params.mentorId,
             mentorName: mentor.name,
             requesterId: 'user-you', // This would be the logged-in user's ID
             requesterName: 'Stellar Ambassador', // This would be the logged-in user's name
-            date: selectedDate.toISOString().split('T')[0],
+            date: bookingDate,
             time: selectedTime,
             goals: goals,
             status: 'pending',
             submittedAt: serverTimestamp(),
         });
+
         toast({
             title: 'Session Requested!',
             description: "Your mentorship request has been sent. The mentor will review and confirm.",
         });
+
+        window.dispatchEvent(new CustomEvent('new-notification', {
+          detail: {
+            title: "Mentorship Request Sent",
+            description: `Your request for a session with ${mentor.name} is pending.`,
+            time: "Just now"
+          }
+        }));
+
         // Reset form
         setSelectedTime(undefined);
         setGoals('');
@@ -79,7 +90,7 @@ export default function MentorBookingPage({ params }: { params: { mentorId: stri
   return (
     <div className="space-y-6">
       <div>
-        <Button asChild variant="ghost" className="mb-4">
+        <Button asChild variant="ghost" className="mb-4 -ml-4">
             <Link href="/mentorship">
                 <ArrowLeft className="mr-2" />
                 Back to Mentors

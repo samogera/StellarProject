@@ -7,20 +7,19 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
-import { addDoc, collection, getDocs, query, serverTimestamp, where } from "firebase/firestore";
+import { addDoc, collection, getDocs, query, serverTimestamp, where, orderBy } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import Image from "next/image";
-import { MapPin, Calendar, Users, CheckCircle, PlusCircle } from "lucide-react";
-
+import { MapPin, Calendar, Users, CheckCircle } from "lucide-react";
 
 interface Event {
   id: string;
   title: string;
-  date: string;
+  date: any;
   location: string;
   attendees: number;
   image: string;
@@ -73,34 +72,40 @@ export default function EventsPage() {
         }
     }
 
+    const fetchEvents = async () => {
+        setLoadingEvents(true);
+      try {
+        const querySnapshot = await getDocs(query(collection(db, "events"), orderBy("date", "asc")));
+        const eventsData = querySnapshot.docs.map(doc => {
+            const data = doc.data();
+             // Convert timestamp to string if needed
+            if (data.date && data.date.toDate) {
+                data.date = data.date.toDate().toISOString();
+            }
+            return {
+                id: doc.id,
+                ...data
+            } as Event;
+        });
+        setUpcomingEvents(eventsData);
+      } catch (error) {
+        console.error("Error fetching events: ", error);
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Could not fetch upcoming events.",
+        });
+      } finally {
+        setLoadingEvents(false);
+      }
+    };
+
     useEffect(() => {
         const name = localStorage.getItem('user-name') || 'Stellar Ambassador';
         setUserName(name);
         fetchProposals(name);
-        
-        const fetchEvents = async () => {
-            setLoadingEvents(true);
-          try {
-            const querySnapshot = await getDocs(collection(db, "events"));
-            const eventsData = querySnapshot.docs.map(doc => ({
-              id: doc.id,
-              ...doc.data()
-            } as Event));
-            setUpcomingEvents(eventsData);
-          } catch (error) {
-            console.error("Error fetching events: ", error);
-            toast({
-              variant: "destructive",
-              title: "Error",
-              description: "Could not fetch upcoming events.",
-            });
-          } finally {
-            setLoadingEvents(false);
-          }
-        };
         fetchEvents();
-
-    }, [toast]);
+    }, []);
 
 
     const handleProposalSubmit = async (e: React.FormEvent) => {
@@ -132,10 +137,19 @@ export default function EventsPage() {
                 description: "Your event has been sent to the organizers for approval.",
             });
 
+            window.dispatchEvent(new CustomEvent('new-notification', {
+              detail: {
+                title: "Proposal Submitted",
+                description: `Your event "${title}" is pending approval.`,
+                time: "Just now"
+              }
+            }));
+
+
             // Reset form and refetch proposals
             setTitle('');
             setDescription('');
-            setDate('');
+setDate('');
             setTime('');
             setLocation('');
             fetchProposals(userName);
@@ -152,7 +166,7 @@ export default function EventsPage() {
         }
     };
     
-    const handleRsvp = (eventId: string) => {
+    const handleRsvp = (eventId: string, eventTitle: string) => {
         if (rsvpedEvents.includes(eventId)) return;
 
         setRsvpedEvents([...rsvpedEvents, eventId]);
@@ -161,24 +175,145 @@ export default function EventsPage() {
         ));
         toast({
           title: "RSVP Successful!",
-          description: "You are now attending this event.",
+          description: `You are now attending "${eventTitle}".`,
         });
+
+         window.dispatchEvent(new CustomEvent('new-notification', {
+            detail: {
+            title: "RSVP Confirmed",
+            description: `See you at "${eventTitle}"!`,
+            time: "Just now"
+            }
+        }));
       }
 
     return (
         <div className="space-y-8">
              <div className="space-y-2">
-                <h1 className="text-3xl font-bold tracking-tight">Events & Proposals</h1>
-                <p className="text-muted-foreground">Discover, propose, and track community events.</p>
+                <h1 className="text-3xl font-bold tracking-tight">Events</h1>
+                <p className="text-muted-foreground">Discover upcoming events, or propose your own idea to the community.</p>
+            </div>
+
+            <div className="space-y-4">
+                 <h2 className="text-2xl font-bold tracking-tight">Upcoming Community Events</h2>
+                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {loadingEvents ? (
+                        Array.from({ length: 3 }).map((_, i) => (
+                        <Card key={i} className="overflow-hidden flex flex-col">
+                            <Skeleton className="h-48 w-full" />
+                            <div className="p-6 space-y-3 flex-1 flex flex-col">
+                            <Skeleton className="h-6 w-3/4" />
+                            <Skeleton className="h-4 w-1/2" />
+                            <Skeleton className="h-4 w-1/2" />
+                            </div>
+                            <div className="p-6 pt-0">
+                                <Skeleton className="h-10 w-full" />
+                            </div>
+                        </Card>
+                        ))
+                    ) : upcomingEvents.length > 0 ? (
+                        upcomingEvents.map(event => {
+                            const isRsvped = rsvpedEvents.includes(event.id);
+                            return (
+                            <Card key={event.id} className="overflow-hidden flex flex-col group">
+                                <div className="relative overflow-hidden">
+                                    <Link href={`/events/${event.id}`}>
+                                        <Image src={`https://source.unsplash.com/random/400x300/?${event.image.split(' ').join(',')}`} width={400} height={300} alt={event.title} className="object-cover h-48 w-full group-hover:scale-105 transition-transform duration-300" data-ai-hint={event.image} />
+                                        <div className="absolute inset-0 bg-black/20" />
+                                    </Link>
+                                </div>
+                                <div className="flex flex-1 flex-col p-6">
+                                    <CardTitle className="mb-2">
+                                        <Link href={`/events/${event.id}`} className="hover:underline">
+                                            {event.title}
+                                        </Link>
+                                    </CardTitle>
+                                    <div className="flex-grow space-y-3">
+                                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                            <Calendar className="h-4 w-4" />
+                                            <span>{new Date(event.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
+                                        </div>
+                                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                            <MapPin className="h-4 w-4" />
+                                            <span>{event.location}</span>
+                                        </div>
+                                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                            <Users className="h-4 w-4" />
+                                            <span>{event.attendees.toLocaleString()} RSVPs</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <CardFooter>
+                                    <Button className="w-full" onClick={() => handleRsvp(event.id, event.title)} disabled={isRsvped}>
+                                        {isRsvped ? <><CheckCircle className="mr-2"/> Attending</> : 'RSVP Now'}
+                                    </Button>
+                                </CardFooter>
+                            </Card>
+                            )
+                        })
+                    ) : (
+                        <Card className="md:col-span-2 lg:col-span-3">
+                        <CardContent className="h-48 flex items-center justify-center">
+                            <p className="text-muted-foreground">No upcoming events found. Why not propose one?</p>
+                        </CardContent>
+                        </Card>
+                    )}
+                 </div>
             </div>
 
             <div className="grid gap-8 lg:grid-cols-3">
+                <div className="lg:col-span-2">
+                     <Card>
+                        <CardHeader>
+                            <CardTitle>Your Submitted Proposals</CardTitle>
+                            <CardDescription>Track the approval status of your events here.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Event Title</TableHead>
+                                        <TableHead>Date Submitted</TableHead>
+                                        <TableHead className="text-right">Status</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {loadingProposals ? (
+                                        Array.from({length: 3}).map((_, i) => (
+                                            <TableRow key={i}>
+                                                <TableCell><Skeleton className="h-5 w-3/4" /></TableCell>
+                                                <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                                                <TableCell className="text-right"><Skeleton className="h-6 w-20 ml-auto" /></TableCell>
+                                            </TableRow>
+                                        ))
+                                    ) : myProposals.length > 0 ? (
+                                        myProposals.map(proposal => (
+                                            <TableRow key={proposal.id}>
+                                                <TableCell className="font-medium">{proposal.title}</TableCell>
+                                                <TableCell>{new Date(proposal.submittedAt?.toDate()).toLocaleDateString()}</TableCell>
+                                                <TableCell className="text-right">
+                                                    <Badge variant={proposal.status === 'approved' ? 'outline' : proposal.status === 'rejected' ? 'destructive' : 'secondary'} className={proposal.status === 'approved' ? 'text-green-600 border-green-600' : ''}>
+                                                        {proposal.status}
+                                                    </Badge>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))
+                                    ) : (
+                                        <TableRow>
+                                            <TableCell colSpan={3} className="text-center h-24">You haven't submitted any event proposals yet.</TableCell>
+                                        </TableRow>
+                                    )}
+                                </TableBody>
+                            </Table>
+                        </CardContent>
+                    </Card>
+                </div>
                 <div className="lg:col-span-1">
                 <form onSubmit={handleProposalSubmit}>
                     <Card>
                     <CardHeader>
                         <CardTitle>Propose an Event</CardTitle>
-                        <CardDescription>Fill out the form to submit your event for approval.</CardDescription>
+                        <CardDescription>Fill out the form to submit your event idea for approval.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
@@ -235,119 +370,6 @@ export default function EventsPage() {
                     </Card>
                 </form>
                 </div>
-                <div className="lg:col-span-2">
-                     <Card>
-                        <CardHeader>
-                            <CardTitle>Your Submitted Proposals</CardTitle>
-                            <CardDescription>Track the approval status of your events here.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Event Title</TableHead>
-                                        <TableHead>Date Submitted</TableHead>
-                                        <TableHead className="text-right">Status</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {loadingProposals ? (
-                                        Array.from({length: 3}).map((_, i) => (
-                                            <TableRow key={i}>
-                                                <TableCell><Skeleton className="h-5 w-3/4" /></TableCell>
-                                                <TableCell><Skeleton className="h-5 w-24" /></TableCell>
-                                                <TableCell className="text-right"><Skeleton className="h-6 w-20 ml-auto" /></TableCell>
-                                            </TableRow>
-                                        ))
-                                    ) : myProposals.length > 0 ? (
-                                        myProposals.map(proposal => (
-                                            <TableRow key={proposal.id}>
-                                                <TableCell className="font-medium">{proposal.title}</TableCell>
-                                                <TableCell>{new Date(proposal.submittedAt?.toDate()).toLocaleDateString()}</TableCell>
-                                                <TableCell className="text-right">
-                                                    <Badge variant={proposal.status === 'approved' ? 'outline' : proposal.status === 'rejected' ? 'destructive' : 'secondary'} className={proposal.status === 'approved' ? 'text-green-600 border-green-600' : ''}>
-                                                        {proposal.status}
-                                                    </Badge>
-                                                </TableCell>
-                                            </TableRow>
-                                        ))
-                                    ) : (
-                                        <TableRow>
-                                            <TableCell colSpan={3} className="text-center h-24">You haven't submitted any event proposals yet.</TableCell>
-                                        </TableRow>
-                                    )}
-                                </TableBody>
-                            </Table>
-                        </CardContent>
-                    </Card>
-                </div>
-            </div>
-
-            <div className="space-y-4">
-                 <h2 className="text-2xl font-bold tracking-tight">Upcoming Community Events</h2>
-                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    {loadingEvents ? (
-                        Array.from({ length: 3 }).map((_, i) => (
-                        <Card key={i} className="overflow-hidden flex flex-col">
-                            <Skeleton className="h-48 w-full" />
-                            <div className="p-6 space-y-3 flex-1 flex flex-col">
-                            <Skeleton className="h-6 w-3/4" />
-                            <Skeleton className="h-4 w-1/2" />
-                            <Skeleton className="h-4 w-1/2" />
-                            </div>
-                            <div className="p-6 pt-0">
-                                <Skeleton className="h-10 w-full" />
-                            </div>
-                        </Card>
-                        ))
-                    ) : upcomingEvents.length > 0 ? (
-                        upcomingEvents.map(event => {
-                            const isRsvped = rsvpedEvents.includes(event.id);
-                            return (
-                            <Card key={event.id} className="overflow-hidden flex flex-col group">
-                                <div className="relative overflow-hidden">
-                                    <Link href={`/events/${event.id}`}>
-                                        <Image src={`https://source.unsplash.com/random/400x300/?${event.image.split(' ').join(',')}`} width={400} height={300} alt={event.title} className="object-cover h-48 w-full group-hover:scale-105 transition-transform duration-300" data-ai-hint={event.image} />
-                                        <div className="absolute inset-0 bg-black/20" />
-                                    </Link>
-                                </div>
-                                <div className="flex flex-1 flex-col p-6">
-                                    <CardTitle className="mb-2">
-                                        <Link href={`/events/${event.id}`} className="hover:underline">
-                                            {event.title}
-                                        </Link>
-                                    </CardTitle>
-                                    <div className="flex-grow space-y-3">
-                                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                            <Calendar className="h-4 w-4" />
-                                            <span>{new Date(event.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
-                                        </div>
-                                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                            <MapPin className="h-4 w-4" />
-                                            <span>{event.location}</span>
-                                        </div>
-                                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                            <Users className="h-4 w-4" />
-                                            <span>{event.attendees.toLocaleString()} RSVPs</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <CardFooter>
-                                    <Button className="w-full" onClick={() => handleRsvp(event.id)} disabled={isRsvped}>
-                                        {isRsvped ? <><CheckCircle className="mr-2"/> Attending</> : 'RSVP Now'}
-                                    </Button>
-                                </CardFooter>
-                            </Card>
-                            )
-                        })
-                    ) : (
-                        <Card className="md:col-span-2 lg:col-span-3">
-                        <CardContent className="h-48 flex items-center justify-center">
-                            <p className="text-muted-foreground">No upcoming events found. Why not propose one?</p>
-                        </CardContent>
-                        </Card>
-                    )}
-                 </div>
             </div>
         </div>
     )

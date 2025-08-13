@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, UserPlus, HelpCircle, User, Bot, Loader2, HeartHandshake, Gift, Settings, Users, ChevronDown, Trophy, Bell, Calendar, PlusCircle } from 'lucide-react';
+import { LayoutDashboard, UserPlus, HelpCircle, User, Bot, Loader2, HeartHandshake, Gift, Settings, Users, ChevronDown, Trophy, Bell, Calendar } from 'lucide-react';
 
 import {
   SidebarProvider,
@@ -17,20 +17,18 @@ import {
   SidebarInset,
   SidebarMenuSub,
   SidebarMenuSubButton,
-  SidebarMenuSubItem,
+  SidebarMenuSubItem
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import AppLogo from '@/components/app-logo';
 import UserNav from '@/components/user-nav';
 import { useToast } from '@/hooks/use-toast';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
 import ThemeToggle from '@/components/theme-toggle';
 import { UserProvider } from '@/context/user-context';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose, SheetTrigger } from '@/components/ui/sheet';
-import { Textarea } from '@/components/ui/textarea';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetTrigger } from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 
 
@@ -56,7 +54,13 @@ interface Message {
     text: string;
 }
 
-const initialNotifications = [
+interface Notification {
+  title: string;
+  description: string;
+  time: string;
+}
+
+const initialNotifications: Notification[] = [
     { title: "New Badge Unlocked!", description: "You've earned the 'First Event' badge.", time: "2m ago" },
     { title: "Mentorship Reminder", description: "Your session with Grace M. is tomorrow at 10 AM.", time: "1h ago" },
     { title: "Points Redeemed", description: "You successfully redeemed 5,000 points for a T-Shirt.", time: "1d ago" },
@@ -68,7 +72,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [isLoading, setLoading] = React.useState(true);
   const { toast } = useToast();
   const [userNavKey, setUserNavKey] = React.useState(0);
-  const [notifications, setNotifications] = React.useState(initialNotifications);
+  const [notifications, setNotifications] = React.useState<Notification[]>(initialNotifications);
   
   React.useEffect(() => {
     const timer = setTimeout(() => {
@@ -78,19 +82,32 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     const handleProfileUpdate = () => {
         setUserNavKey(prev => prev + 1);
     };
+
+    const handleNewNotification = (event: Event) => {
+        const customEvent = event as CustomEvent<Notification>;
+        setNotifications(prev => [customEvent.detail, ...prev]);
+    }
+
     window.addEventListener('profile-updated', handleProfileUpdate);
+    window.addEventListener('new-notification', handleNewNotification);
 
     return () => {
       clearTimeout(timer);
       window.removeEventListener('profile-updated', handleProfileUpdate);
+      window.removeEventListener('new-notification', handleNewNotification);
     };
   }, []);
 
   const getPageTitle = () => {
     const currentPath = pathname === '/' ? '/dashboard' : pathname;
     const allItems = [...menuItems, ...communityItems, ...secondaryMenuItems];
-    const currentItem = allItems.find(item => item.href && currentPath.startsWith(item.href));
+    let currentLabel = 'Dashboard';
+    
     if (pathname.startsWith('/events/')) return 'Event Details';
+    if (pathname.startsWith('/mentorship/')) return 'Book a Session';
+    
+    const currentItem = allItems.find(item => item.href && currentPath.startsWith(item.href));
+    
     return currentItem ? currentItem.label : 'Dashboard';
   };
   
@@ -115,7 +132,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <SidebarMenu>
               {menuItems.map((item) => (
                 <SidebarMenuItem key={item.href}>
-                  <SidebarMenuButton asChild isActive={pathname.startsWith(item.href)} tooltip={item.label}>
+                  <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={item.label}>
                       <Link href={item.href}>
                           <item.icon />
                           <span>{item.label}</span>
@@ -125,7 +142,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               ))}
 
               <SidebarMenuItem>
-                <Collapsible>
+                <Collapsible defaultOpen={communityItems.some(item => pathname.startsWith(item.href))}>
                     <CollapsibleTrigger asChild>
                         <SidebarMenuButton className="group/button w-full" tooltip="Community">
                             <Users />
@@ -137,9 +154,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                         <SidebarMenuSub>
                              {communityItems.map((item) => (
                                 <SidebarMenuSubItem key={item.href}>
-                                    <SidebarMenuSubButton asChild isActive={pathname.startsWith(item.href) && (item.href !== '/events' || pathname === '/events')}>
+                                    <SidebarMenuSubButton asChild isActive={pathname.startsWith(item.href)}>
                                         <Link href={item.href}>
-                                            <item.icon />
                                             <span>{item.label}</span>
                                         </Link>
                                     </SidebarMenuSubButton>
@@ -291,18 +307,16 @@ function HelpBot() {
                        </div>
                     )}
                 </div>
-                <SheetFooter>
-                    <div className="flex w-full gap-2">
-                        <Input 
-                            placeholder="Ask a question..."
-                            value={input}
-                            onChange={(e) => setInput(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                            disabled={isBotLoading}
-                         />
-                        <Button onClick={handleSend} disabled={isBotLoading || !input}>Send</Button>
-                    </div>
-                </SheetFooter>
+                <div className="flex w-full gap-2 p-4 border-t">
+                    <Input 
+                        placeholder="Ask a question..."
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                        disabled={isBotLoading}
+                        />
+                    <Button onClick={handleSend} disabled={isBotLoading || !input}>Send</Button>
+                </div>
             </div>
         </SheetContent>
      </Sheet>

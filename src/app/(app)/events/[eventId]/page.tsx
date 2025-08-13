@@ -45,7 +45,12 @@ export default function EventDetailPage({ params }: { params: { eventId: string 
                 const docSnap = await getDoc(docRef);
 
                 if (docSnap.exists()) {
-                    setEvent({ id: docSnap.id, ...docSnap.data() } as Event);
+                    const eventData = docSnap.data();
+                    // Convert timestamp to string if needed
+                    if (eventData.date && eventData.date.toDate) {
+                        eventData.date = eventData.date.toDate().toISOString();
+                    }
+                    setEvent({ id: docSnap.id, ...eventData } as Event);
                 } else {
                      toast({
                         variant: "destructive",
@@ -89,7 +94,7 @@ export default function EventDetailPage({ params }: { params: { eventId: string 
     if (!event) {
         return (
              <div>
-                <Button asChild variant="ghost" className="mb-4">
+                <Button asChild variant="ghost" className="mb-4 -ml-4">
                     <Link href="/events">
                         <ArrowLeft className="mr-2" />
                         Back to Events
