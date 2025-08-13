@@ -5,10 +5,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { db } from "@/lib/firebase";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { ArrowLeft, Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -28,6 +30,51 @@ const availableTimes = ['09:00 AM', '10:00 AM', '02:00 PM', '03:00 PM'];
 export default function MentorBookingPage({ params }: { params: { mentorId: string } }) {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [selectedTime, setSelectedTime] = useState<string | undefined>();
+  const [goals, setGoals] = useState('');
+  const [isSubmitting, setSubmitting] = useState(false);
+  const { toast } = useToast();
+
+  const handleBookingSubmit = async () => {
+    if (!selectedDate || !selectedTime || !goals) {
+        toast({
+            variant: 'destructive',
+            title: 'Missing Information',
+            description: 'Please select a date, time, and describe what you want to discuss.',
+        });
+        return;
+    }
+    setSubmitting(true);
+    try {
+        await addDoc(collection(db, 'bookings'), {
+            mentorId: params.mentorId,
+            mentorName: mentor.name,
+            requesterId: 'user-you', // This would be the logged-in user's ID
+            requesterName: 'Stellar Ambassador', // This would be the logged-in user's name
+            date: selectedDate.toISOString().split('T')[0],
+            time: selectedTime,
+            goals: goals,
+            status: 'pending',
+            submittedAt: serverTimestamp(),
+        });
+        toast({
+            title: 'Session Requested!',
+            description: "Your mentorship request has been sent. The mentor will review and confirm.",
+        });
+        // Reset form
+        setSelectedTime(undefined);
+        setGoals('');
+
+    } catch(error) {
+        console.error("Error submitting booking request:", error);
+        toast({
+            variant: 'destructive',
+            title: 'Request Failed',
+            description: "There was an error submitting your request. Please try again.",
+        });
+    } finally {
+        setSubmitting(false);
+    }
+  }
   
   return (
     <div className="space-y-6">
@@ -100,11 +147,16 @@ export default function MentorBookingPage({ params }: { params: { mentorId: stri
                     </div>
                     <div>
                         <Label htmlFor="goals" className="mb-2 block">3. What would you like to discuss?</Label>
-                        <Textarea id="goals" placeholder="e.g., I need help understanding Soroban smart contracts..." />
+                        <Textarea 
+                            id="goals" 
+                            placeholder="e.g., I need help understanding Soroban smart contracts..."
+                            value={goals}
+                            onChange={(e) => setGoals(e.target.value)}
+                        />
                     </div>
 
-                    <Button className="w-full" size="lg" disabled={!selectedDate || !selectedTime}>
-                        Confirm Booking
+                    <Button className="w-full" size="lg" disabled={!selectedDate || !selectedTime || isSubmitting || !goals} onClick={handleBookingSubmit}>
+                        {isSubmitting ? 'Requesting...' : 'Confirm Booking'}
                     </Button>
                 </CardContent>
             </Card>
