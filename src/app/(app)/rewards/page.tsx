@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { useToast } from "@/hooks/use-toast";
 import { Coins, CheckCircle } from "lucide-react";
 import Image from "next/image";
-import { useContext, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { UserContext } from "@/context/user-context";
 
 const rewardsList = [
@@ -22,9 +22,16 @@ export default function RewardsPage() {
   const { points, setPoints } = useContext(UserContext);
   const [redeemedIds, setRedeemedIds] = useState<number[]>([]);
   const { toast } = useToast();
+  const audioRef = useRef<HTMLAudioElement>(null);
 
   const handleRedeem = (reward: (typeof rewardsList)[0]) => {
     if (points >= reward.points && !redeemedIds.includes(reward.id)) {
+      // Play sound
+      audioRef.current?.play();
+      
+      // Trigger confetti
+      window.dispatchEvent(new Event('celebrate'));
+
       setPoints(currentPoints => {
           const newPoints = currentPoints - reward.points;
           // Check for level up
@@ -56,6 +63,7 @@ export default function RewardsPage() {
 
   return (
     <div className="space-y-6">
+      <audio ref={audioRef} src="/chime.mp3" preload="auto" />
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="space-y-2">
             <h1 className="text-3xl font-bold tracking-tight">Rewards Catalog</h1>

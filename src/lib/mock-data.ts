@@ -1,3 +1,4 @@
+
 export const generateLeaderboardData = (count: number) => {
   const data = [];
   const levels = [
@@ -21,29 +22,28 @@ export const generateLeaderboardData = (count: number) => {
    const avatarHints = ['professional woman', 'professional man', 'woman portrait', 'person smiling', 'developer headshot', 'tech conference speaker'];
 
 
-  for (let i = 1; i <= count; i++) {
-    const points = Math.floor(30000 * Math.exp(-i / 40) + 1000 * Math.random());
+  // Add the user "You" at rank 1
+  data.push({ 
+      id: 'user-you',
+      rank: 1, 
+      name: 'You', 
+      points: 50000, 
+      level: 'Community Hero', 
+      avatarSeed: 'You', // Use a consistent seed for 'You'
+      country: 'Kenya',
+      skills: ['DeFi', 'Soroban', 'Community Building'],
+      title: 'Stellar Ambassador',
+      bio: 'Passionate about decentralization and building the future on Stellar.',
+      avatar: 'user'
+  });
+
+
+  for (let i = 2; i <= count; i++) {
+    const points = Math.floor(45000 * Math.exp(-i / 40) + 1000 * Math.random());
     const level = levels.find(l => points >= l.min)?.name || 'Newcomer';
     
     const numSkills = Math.floor(Math.random() * 3) + 1;
     const userSkills = [...allSkills].sort(() => 0.5 - Math.random()).slice(0, numSkills);
-    
-    if (i === 5) {
-         data.push({ 
-             id: 'user-you',
-             rank: 5, 
-             name: 'You', 
-             points: 12500, 
-             level: 'Mentor Star', 
-             avatarSeed: 'You', // Use a consistent seed for 'You'
-             country: 'Kenya',
-             skills: ['DeFi', 'Soroban', 'Community Building'],
-             title: 'Stellar Ambassador',
-             bio: 'Passionate about decentralization and building the future on Stellar.',
-             avatar: 'user'
-        });
-         continue;
-    }
 
     const name = `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastInitials[Math.floor(Math.random() * lastInitials.length)]}.`;
     const country = countries[Math.floor(Math.random() * countries.length)];

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, UserPlus, HelpCircle, User, Bot, Loader2, HeartHandshake, Gift, Settings, Users, ChevronDown, Trophy, Bell, Calendar } from 'lucide-react';
+import { LayoutDashboard, UserPlus, HelpCircle, User, Bot, Loader2, HeartHandshake, Gift, Settings, Users, ChevronDown, Trophy, Bell, Calendar, PlusCircle } from 'lucide-react';
 
 import {
   SidebarProvider,
@@ -28,8 +28,9 @@ import { Badge } from '@/components/ui/badge';
 import ThemeToggle from '@/components/theme-toggle';
 import { UserProvider } from '@/context/user-context';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
+import Confetti from '@/components/confetti';
 
 
 const menuItems = [
@@ -73,7 +74,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
   const [userNavKey, setUserNavKey] = React.useState(0);
   const [notifications, setNotifications] = React.useState<Notification[]>(initialNotifications);
-  
+  const [showConfetti, setShowConfetti] = React.useState(false);
+
   React.useEffect(() => {
     const timer = setTimeout(() => {
       setLoading(false);
@@ -88,20 +90,26 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         setNotifications(prev => [customEvent.detail, ...prev]);
     }
 
+    const handleCelebration = () => {
+        setShowConfetti(true);
+        setTimeout(() => setShowConfetti(false), 5000); // Confetti for 5 seconds
+    };
+
     window.addEventListener('profile-updated', handleProfileUpdate);
     window.addEventListener('new-notification', handleNewNotification);
+    window.addEventListener('celebrate', handleCelebration);
 
     return () => {
       clearTimeout(timer);
       window.removeEventListener('profile-updated', handleProfileUpdate);
       window.removeEventListener('new-notification', handleNewNotification);
+      window.removeEventListener('celebrate', handleCelebration);
     };
   }, []);
 
   const getPageTitle = () => {
     const currentPath = pathname === '/' ? '/dashboard' : pathname;
-    const allItems = [...menuItems, ...communityItems, ...secondaryMenuItems];
-    let currentLabel = 'Dashboard';
+    const allItems = [...menuItems, ...communityItems, ...secondaryMenuItems, { href: '/events', label: 'Events' }];
     
     if (pathname.startsWith('/events/')) return 'Event Details';
     if (pathname.startsWith('/mentorship/')) return 'Book a Session';
@@ -123,6 +131,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <UserProvider>
+      {showConfetti && <Confetti />}
       <SidebarProvider>
         <Sidebar>
           <SidebarContent>

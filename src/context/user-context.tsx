@@ -22,7 +22,7 @@ const UserProvider = ({ children }: { children: ReactNode }) => {
             setPoints(parseInt(savedPoints, 10));
         } else {
             // Set initial points if none are saved
-            setPoints(12500);
+            setPoints(50000);
         }
     }, []);
 
