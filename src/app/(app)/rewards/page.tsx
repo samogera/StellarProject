@@ -4,7 +4,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Coins, CheckCircle, Gift, UserPlus, MicVocal } from "lucide-react";
+import { Coins, CheckCircle, Gift, UserPlus, MicVocal, MessageSquare, Calendar as CalendarIcon, HeartHandshake } from "lucide-react";
 import Image from "next/image";
 import { useContext, useRef, useState } from "react";
 import { UserContext } from "@/context/user-context";
@@ -18,45 +18,36 @@ const rewardsList = [
   { id: 6, title: 'Sticker Pack', description: 'A pack of awesome Stellar-themed stickers.', points: 1000, image: 'cool stickers' },
 ];
 
-const waysToEarn = [
-  { icon: UserPlus, task: "Invite a new member", points: "+500 PTS" },
-  { icon: MicVocal, task: "Host an approved event", points: "+1,000 PTS" },
-  { icon: Gift, task: "Redeem your first reward", points: "+100 PTS" },
+const initialWaysToEarn = [
+  { id: 'invite', icon: UserPlus, task: "Invite a new member", points: 500, completed: false },
+  { id: 'host', icon: MicVocal, task: "Host an approved event", points: 1000, completed: false },
+  { id: 'post', icon: MessageSquare, task: "Create a community post", points: 50, completed: false },
+  { id: 'attend', icon: CalendarIcon, task: "RSVP to an event", points: 100, completed: false },
+  { id: 'mentor', icon: HeartHandshake, task: "Complete a mentorship session", points: 250, completed: false },
+  { id: 'redeem', icon: Gift, task: "Redeem your first reward", points: 100, completed: false },
 ];
+
 
 export default function RewardsPage() {
   const { points, setPoints } = useContext(UserContext);
   const [redeemedIds, setRedeemedIds] = useState<number[]>([]);
+  const [waysToEarn, setWaysToEarn] = useState(initialWaysToEarn);
   const { toast } = useToast();
   const audioRef = useRef<HTMLAudioElement>(null);
 
   const handleRedeem = (reward: (typeof rewardsList)[0]) => {
     if (points >= reward.points && !redeemedIds.includes(reward.id)) {
-      // Play sound
       audioRef.current?.play();
-      
-      // Trigger confetti
       window.dispatchEvent(new Event('celebrate'));
 
-      setPoints(currentPoints => {
-          const newPoints = currentPoints - reward.points;
-          // Check for level up
-          if (Math.floor(currentPoints / 5000) > Math.floor(newPoints / 5000)) {
-              window.dispatchEvent(new CustomEvent('new-notification', {
-                  detail: {
-                    title: "Level Up!",
-                    description: "You've reached a new level! Check the dashboard for your new badge.",
-                    time: "Just now"
-                  }
-              }));
-          }
-          return newPoints;
-      });
+      setPoints(currentPoints => currentPoints - reward.points);
       setRedeemedIds(prev => [...prev, reward.id]);
+      
       toast({
         title: "Reward Redeemed!",
         description: `You have successfully redeemed the ${reward.title}.`,
       });
+
       window.dispatchEvent(new CustomEvent('new-notification', {
           detail: {
             title: "Points Redeemed",
@@ -64,8 +55,34 @@ export default function RewardsPage() {
             time: "Just now"
           }
       }));
+
+       // Mark "redeem" task as completed
+       handleCompleteTask('redeem');
     }
   };
+
+  const handleCompleteTask = (taskId: string) => {
+    const task = waysToEarn.find(t => t.id === taskId);
+    if (task && !task.completed) {
+      setPoints(currentPoints => currentPoints + task.points);
+      setWaysToEarn(currentTasks => 
+        currentTasks.map(t => 
+          t.id === taskId ? { ...t, completed: true } : t
+        )
+      );
+      toast({
+        title: "Points Earned!",
+        description: `You earned ${task.points} points for: ${task.task}`,
+      });
+      window.dispatchEvent(new CustomEvent('new-notification', {
+          detail: {
+            title: "Points Earned!",
+            description: `+${task.points} for "${task.task}"`,
+            time: "Just now"
+          }
+      }));
+    }
+  }
 
   return (
     <div className="space-y-8">
@@ -73,7 +90,7 @@ export default function RewardsPage() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="space-y-2">
             <h1 className="text-3xl font-bold tracking-tight">Points & Rewards</h1>
-            <p className="text-muted-foreground">Redeem your hard-earned points for exclusive rewards.</p>
+            <p className="text-muted-foreground">Complete tasks, earn points, and redeem them for exclusive rewards.</p>
         </div>
         <Card className="self-start">
             <CardContent className="pt-6 flex items-center gap-3">
@@ -89,17 +106,32 @@ export default function RewardsPage() {
       <Card>
           <CardHeader>
               <CardTitle>How to Earn Points</CardTitle>
-              <CardDescription>Complete tasks to earn points and climb the leaderboard.</CardDescription>
+              <CardDescription>Complete tasks to earn points and climb the leaderboard. Click a task to mark it as complete.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-              {waysToEarn.map((item, index) => (
-                  <div key={index} className="flex items-center justify-between rounded-lg border p-4">
-                      <div className="flex items-center gap-4">
-                        <item.icon className="h-6 w-6 text-muted-foreground" />
-                        <span className="font-medium">{item.task}</span>
+          <CardContent className="space-y-3">
+              {waysToEarn.map((item) => (
+                  <Button 
+                    key={item.id} 
+                    variant="outline"
+                    className="w-full justify-start h-auto p-4"
+                    onClick={() => handleCompleteTask(item.id)}
+                    disabled={item.completed}
+                  >
+                      <div className="flex items-center w-full">
+                          <div className="flex items-center gap-4 flex-grow">
+                              <item.icon className={`h-6 w-6 ${item.completed ? 'text-green-500' : 'text-muted-foreground'}`} />
+                              <span className={`font-medium ${item.completed ? 'line-through text-muted-foreground' : ''}`}>{item.task}</span>
+                          </div>
+                          {item.completed ? (
+                              <div className="flex items-center gap-2 text-green-500 font-semibold">
+                                  <CheckCircle className="h-5 w-5" />
+                                  <span>Done</span>
+                              </div>
+                          ) : (
+                              <span className="font-semibold text-accent shrink-0">+{item.points} PTS</span>
+                          )}
                       </div>
-                      <span className="font-semibold text-accent">{item.points}</span>
-                  </div>
+                  </Button>
               ))}
           </CardContent>
       </Card>
