@@ -61,11 +61,7 @@ interface Notification {
   time: string;
 }
 
-const initialNotifications: Notification[] = [
-    { title: "New Badge Unlocked!", description: "You've earned the 'First Event' badge.", time: "2m ago" },
-    { title: "Mentorship Reminder", description: "Your session with Grace M. is tomorrow at 10 AM.", time: "1h ago" },
-    { title: "Points Redeemed", description: "You successfully redeemed 5,000 points for a T-Shirt.", time: "1d ago" },
-];
+const initialNotifications: Notification[] = [];
 
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
