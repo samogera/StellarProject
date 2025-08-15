@@ -12,6 +12,7 @@ import { collection, getDocs, writeBatch } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
+import { subDays } from "date-fns";
 
 interface Referral {
   id: string;
@@ -24,16 +25,24 @@ interface Referral {
 const seedReferrals = async () => {
     const batch = writeBatch(db);
     const referralsRef = collection(db, "referrals");
-    const mockReferrals = [
-        { name: 'Alice Johnson', date: '2023-10-15', status: 'Verified', points: 500 },
-        { name: 'Bob Williams', date: '2023-10-22', status: 'Verified', points: 500 },
-        { name: 'Charlie Brown', date: '2023-11-01', status: 'Pending', points: 0 },
-        { name: 'Diana Miller', date: '2023-11-05', status: 'Verified', points: 500 },
-    ];
-    mockReferrals.forEach(referral => {
+    const firstNames = ['Alice', 'Bob', 'Charlie', 'Diana', 'Eve', 'Frank', 'Grace', 'Heidi', 'Ivan', 'Judy', 'Ken', 'Laura', 'Mallory', 'Nancy', 'Oscar'];
+    const lastNames = ['Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis', 'Rodriguez', 'Martinez', 'Hernandez'];
+    
+    for (let i = 0; i < 30; i++) {
+        const name = `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]}`;
+        const isVerified = Math.random() > 0.3; // 70% chance of being verified
+        const date = subDays(new Date(), Math.floor(Math.random() * 90) + 1).toISOString().split('T')[0];
+
+        const referral = {
+            name,
+            date,
+            status: isVerified ? 'Verified' : 'Pending',
+            points: isVerified ? 500 : 0
+        };
+
         const docRef = collection(db, "referrals").doc();
         batch.set(docRef, referral);
-    });
+    }
     await batch.commit();
 }
 
@@ -72,7 +81,7 @@ export default function ReferralsPage() {
               id: doc.id,
               ...doc.data()
             } as Referral));
-            setReferrals(referralsData);
+            setReferrals(referralsData.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
         }
       } catch (error) {
         console.error("Error fetching referrals: ", error);
