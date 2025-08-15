@@ -1,8 +1,5 @@
 
-'use client';
 import { cn } from '@/lib/utils';
-import { useTheme } from 'next-themes';
-import { useEffect, useState } from 'react';
 
 export default function AppLogo({ className }: { className?: string }) {
   return (
