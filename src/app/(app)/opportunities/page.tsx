@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
-import { collection, getDocs, writeBatch } from "firebase/firestore";
+import { collection, getDocs, writeBatch, doc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -50,7 +50,7 @@ const seedOpportunities = async () => {
     ];
 
     mockOpportunities.forEach(op => {
-        const docRef = collection(db, "opportunities").doc();
+        const docRef = doc(opportunitiesRef);
         batch.set(docRef, op);
     });
     await batch.commit();
