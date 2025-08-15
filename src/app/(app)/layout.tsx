@@ -30,6 +30,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import Confetti from '@/components/confetti';
+import MobileBottomNav from '@/components/mobile-bottom-nav';
 
 
 const menuItems = [
@@ -254,7 +255,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   <UserNav key={userNavKey} />
               </div>
           </header>
-          <main className="flex-1 p-4 md:p-6 lg:p-8 bg-muted/30">
+          <main className="flex-1 p-4 md:p-6 lg:p-8 bg-muted/30 pb-24 md:pb-8">
               {isPageLoading ? (
                  <div className="h-full w-full flex items-center justify-center">
                     <div className="animate-pulse">
@@ -265,6 +266,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 children
               )}
           </main>
+          <MobileBottomNav />
         </SidebarInset>
 
       </SidebarProvider>

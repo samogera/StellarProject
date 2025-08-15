@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useContext, useEffect, useState } from "react";
 import { UserContext } from '@/context/user-context';
 import CryptoPriceCard from "@/components/crypto-price-card";
+import MobileCryptoPriceCard from "@/components/mobile-crypto-price-card";
 
 export default function DashboardPage() {
   const [name, setName] = useState('Ambassador');
@@ -31,8 +32,11 @@ export default function DashboardPage() {
         <p className="text-muted-foreground">Here's your progress and what's happening in the Stellar community.</p>
       </div>
       
-      <div className="grid gap-4">
+      <div className="hidden md:block">
           <CryptoPriceCard coinId="stellar" coinName="Stellar" symbol="XLM" />
+      </div>
+       <div className="block md:hidden">
+          <MobileCryptoPriceCard coinId="stellar" coinName="Stellar" symbol="XLM" />
       </div>
 
 
@@ -205,5 +209,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
