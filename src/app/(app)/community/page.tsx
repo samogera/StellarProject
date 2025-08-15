@@ -47,7 +47,6 @@ interface DiscussionPost {
 
 const seedDiscussions = async () => {
     const batch = writeBatch(db);
-    const discussionsRef = collection(db, "discussions");
     
     const mockDiscussions = [
         {

@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
-import { addDoc, collection, getDocs, query, serverTimestamp, where, orderBy, writeBatch, doc } from "firebase/firestore";
+import { addDoc, collection, getDocs, query, serverTimestamp, where, writeBatch, doc } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -94,7 +94,7 @@ export default function EventsPage() {
         setLoadingEvents(true);
       try {
         const eventsRef = collection(db, "events");
-        const q = query(eventsRef, orderBy("date", "asc"));
+        const q = query(eventsRef, where("date", ">=", new Date()), where("date", "!=", null));
         const querySnapshot = await getDocs(q);
         if (querySnapshot.empty) {
             await seedEvents();
@@ -106,7 +106,7 @@ export default function EventsPage() {
                 }
                 return { id: doc.id, ...data } as Event;
             });
-            setUpcomingEvents(eventsData);
+            setUpcomingEvents(eventsData.sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime()));
         } else {
             const eventsData = querySnapshot.docs.map(doc => {
                 const data = doc.data();
@@ -115,7 +115,7 @@ export default function EventsPage() {
                 }
                 return { id: doc.id, ...data } as Event;
             });
-            setUpcomingEvents(eventsData);
+            setUpcomingEvents(eventsData.sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime()));
         }
       } catch (error) {
         console.error("Error fetching events: ", error);

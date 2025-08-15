@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Calendar, Award, UserPlus, Mic, Star, HeartHandshake, ArrowRight, Lock, Shield, GraduationCap, Trophy, Coins, Handshake } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useContext, useEffect, useState } from "react";
 import { UserContext } from '@/context/user-context';
@@ -51,7 +50,7 @@ export default function DashboardPage() {
 
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
+        <Card className="transition-all hover:shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Invites Sent</CardTitle>
             <UserPlus className="h-4 w-4 text-muted-foreground" />
@@ -61,7 +60,7 @@ export default function DashboardPage() {
             <p className="text-xs text-muted-foreground">+5 from last month</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="transition-all hover:shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Events Hosted</CardTitle>
             <Mic className="h-4 w-4 text-muted-foreground" />
@@ -71,7 +70,7 @@ export default function DashboardPage() {
             <p className="text-xs text-muted-foreground">+1 since last quarter</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="transition-all hover:shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Events Attended</CardTitle>
             <Calendar className="h-4 w-4 text-muted-foreground" />
@@ -81,7 +80,7 @@ export default function DashboardPage() {
             <p className="text-xs text-muted-foreground">4 upcoming this month</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="transition-all hover:shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Points & Level</CardTitle>
             <Award className="h-4 w-4 text-muted-foreground" />
@@ -212,5 +211,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
