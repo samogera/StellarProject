@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
-import { addDoc, collection, getDocs, serverTimestamp, query, orderBy, writeBatch } from "firebase/firestore";
+import { addDoc, collection, getDocs, serverTimestamp, query, orderBy, writeBatch, doc } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from 'next/link';
 
@@ -93,7 +93,7 @@ const seedDiscussions = async () => {
     ];
 
     mockDiscussions.forEach(post => {
-        const docRef = collection(db, "discussions").doc();
+        const docRef = doc(collection(db, "discussions"));
         batch.set(docRef, { ...post, createdAt: serverTimestamp() });
     });
 
