@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
-import { addDoc, collection, getDocs, query, serverTimestamp, where, orderBy, writeBatch } from "firebase/firestore";
+import { addDoc, collection, getDocs, query, serverTimestamp, where, orderBy, writeBatch, doc } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -40,7 +40,7 @@ const seedEvents = async () => {
     const batch = writeBatch(db);
     const mockEvents = generateEventsData();
     mockEvents.forEach(event => {
-        const docRef = collection(db, "events").doc();
+        const docRef = doc(collection(db, "events"));
         batch.set(docRef, event);
     });
     await batch.commit();
