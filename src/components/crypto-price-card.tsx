@@ -2,16 +2,19 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Area, AreaChart, ResponsiveContainer, Tooltip } from 'recharts';
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid } from 'recharts';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import Image from 'next/image';
+import { format } from 'date-fns';
 
 interface PriceData {
     price: number;
     change24h: number;
-    sparkline: [number, number][];
+    marketCap: number;
+    volume24h: number;
+    sparkline: { time: number; price: number }[];
     logo: string;
 }
 
@@ -25,17 +28,23 @@ export default function CryptoPriceCard({ coinId, coinName, symbol }: { coinId: 
             setLoading(true);
             setError(null);
             try {
-                const response = await fetch(`https://api.coingecko.com/api/v3/coins/${coinId}?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false&sparkline=true`);
-                if (!response.ok) {
-                    throw new Error(`Failed to fetch data for ${coinName}`);
-                }
-                const result = await response.json();
-                
+                // Fetch current market data and logo
+                const marketResponse = await fetch(`https://api.coingecko.com/api/v3/coins/${coinId}?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false`);
+                if (!marketResponse.ok) throw new Error(`Failed to fetch market data for ${coinName}`);
+                const marketResult = await marketResponse.json();
+
+                // Fetch historical chart data for the last 7 days
+                const chartResponse = await fetch(`https://api.coingecko.com/api/v3/coins/${coinId}/market_chart?vs_currency=usd&days=7`);
+                if (!chartResponse.ok) throw new Error(`Failed to fetch chart data for ${coinName}`);
+                const chartResult = await chartResponse.json();
+
                 setData({
-                    price: result.market_data.current_price.usd,
-                    change24h: result.market_data.price_change_percentage_24h,
-                    sparkline: result.market_data.sparkline_7d.price.map((price: number, index: number) => ({ x: index, y: price })),
-                    logo: result.image.small
+                    price: marketResult.market_data.current_price.usd,
+                    change24h: marketResult.market_data.price_change_percentage_24h,
+                    marketCap: marketResult.market_data.market_cap.usd,
+                    volume24h: marketResult.market_data.total_volume.usd,
+                    sparkline: chartResult.prices.map(([time, price]: [number, number]) => ({ time, price })),
+                    logo: marketResult.image.small
                 });
 
             } catch (err) {
@@ -53,7 +62,7 @@ export default function CryptoPriceCard({ coinId, coinName, symbol }: { coinId: 
     }, [coinId, coinName]);
 
     if (loading) {
-        return <Skeleton className="h-[140px] w-full" />;
+        return <Skeleton className="h-[250px] w-full" />;
     }
 
     if (error || !data) {
@@ -73,60 +82,85 @@ export default function CryptoPriceCard({ coinId, coinName, symbol }: { coinId: 
 
     return (
         <Card>
-            <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
-                <div className="flex items-center gap-2">
-                    <Image src={data.logo} alt={`${coinName} logo`} width={24} height={24} />
-                    <CardTitle className="text-sm font-medium">{coinName}</CardTitle>
+            <CardHeader className="flex flex-col sm:flex-row items-start justify-between gap-4">
+                <div className="flex items-center gap-3">
+                     <Image src={data.logo} alt={`${coinName} logo`} width={32} height={32} />
+                     <div>
+                        <CardTitle className="text-xl">{coinName} Price Chart (7d)</CardTitle>
+                        <CardDescription>Live price data from CoinGecko</CardDescription>
+                     </div>
                 </div>
-                <div className="text-xs text-muted-foreground">{symbol.toUpperCase()}</div>
-            </CardHeader>
-            <CardContent className="space-y-2">
-                <div className="flex items-baseline gap-2">
-                    <div className="text-2xl font-bold">${data.price.toLocaleString()}</div>
-                    <div className={`flex items-center text-xs font-semibold ${isPositiveChange ? 'text-green-500' : 'text-red-500'}`}>
-                        {isPositiveChange ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
-                        {data.change24h.toFixed(2)}%
+                 <div className="flex flex-col items-end gap-1">
+                    <div className="flex items-baseline gap-2">
+                        <div className="text-2xl font-bold">${data.price.toLocaleString()}</div>
+                        <div className={`flex items-center text-sm font-semibold ${isPositiveChange ? 'text-green-500' : 'text-red-500'}`}>
+                            {isPositiveChange ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" /> }
+                            {data.change24h.toFixed(2)}%
+                        </div>
                     </div>
-                </div>
-                <div className="h-[50px] w-full">
+                     <p className="text-xs text-muted-foreground">24h Change</p>
+                 </div>
+            </CardHeader>
+            <CardContent>
+                <div className="h-[150px] w-full">
                      <ResponsiveContainer width="100%" height="100%">
                         <AreaChart
                             data={data.sparkline}
-                            margin={{ top: 5, right: 0, left: 0, bottom: 0 }}
+                            margin={{ top: 5, right: 20, left: -10, bottom: 0 }}
                         >
-                            <defs>
+                             <defs>
                                 <linearGradient id={`color-${coinId}`} x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor={isPositiveChange ? 'var(--color-chart-2)' : 'var(--color-destructive)'} stopOpacity={0.4}/>
-                                    <stop offset="95%" stopColor={isPositiveChange ? 'var(--color-chart-2)' : 'var(--color-destructive)'} stopOpacity={0}/>
+                                    <stop offset="5%" stopColor={isPositiveChange ? 'var(--color-primary)' : 'var(--color-destructive)'} stopOpacity={0.4}/>
+                                    <stop offset="95%" stopColor={isPositiveChange ? 'var(--color-primary)' : 'var(--color-destructive)'} stopOpacity={0}/>
                                 </linearGradient>
                             </defs>
+                             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.5)" />
+                             <XAxis 
+                                dataKey="time" 
+                                axisLine={false}
+                                tickLine={false}
+                                tickFormatter={(time) => format(new Date(time), 'MMM dd')}
+                                minTickGap={80}
+                                tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                            />
+                            <YAxis 
+                                domain={['dataMin', 'dataMax']} 
+                                axisLine={false}
+                                tickLine={false}
+                                tickFormatter={(price) => `$${Number(price).toFixed(3)}`}
+                                tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                                orientation="right"
+                            />
                             <Tooltip
                                 content={({ active, payload }) => {
                                 if (active && payload && payload.length) {
+                                    const dataPoint = payload[0].payload;
                                     return (
-                                    <div className="rounded-lg border bg-background p-2 shadow-sm">
+                                    <div className="rounded-lg border bg-background/95 backdrop-blur-sm p-2 shadow-sm">
                                         <div className="grid grid-cols-1 gap-2">
-                                        <div className="flex flex-col">
-                                            <span className="text-[0.70rem] uppercase text-muted-foreground">
-                                            Price
-                                            </span>
-                                            <span className="font-bold text-muted-foreground">
-                                            ${(payload[0].value as number).toFixed(2)}
-                                            </span>
-                                        </div>
+                                            <div className="flex flex-col">
+                                                <span className="font-bold text-foreground">
+                                                   ${(dataPoint.price as number).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4})}
+                                                </span>
+                                                <span className="text-xs text-muted-foreground">
+                                                    {format(new Date(dataPoint.time), "MMM d, yyyy 'at' h:mm a")}
+                                                </span>
+                                            </div>
                                         </div>
                                     </div>
                                     )
                                 }
                                 return null
                                 }}
+                                cursor={{ stroke: 'hsl(var(--primary))', strokeWidth: 1, strokeDasharray: '3 3' }}
                             />
                             <Area
                                 type="monotone"
-                                dataKey="y"
+                                dataKey="price"
                                 strokeWidth={2}
-                                stroke={isPositiveChange ? 'hsl(var(--chart-2))' : 'hsl(var(--destructive))'}
+                                stroke={isPositiveChange ? 'hsl(var(--primary))' : 'hsl(var(--destructive))'}
                                 fill={`url(#color-${coinId})`}
+                                dot={false}
                             />
                         </AreaChart>
                     </ResponsiveContainer>
@@ -135,4 +169,3 @@ export default function CryptoPriceCard({ coinId, coinName, symbol }: { coinId: 
         </Card>
     );
 }
-

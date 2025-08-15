@@ -31,7 +31,7 @@ export default function DashboardPage() {
         <p className="text-muted-foreground">Here's your progress and what's happening in the Stellar community.</p>
       </div>
       
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4">
           <CryptoPriceCard coinId="stellar" coinName="Stellar" symbol="XLM" />
       </div>
 
