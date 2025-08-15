@@ -10,12 +10,12 @@ import { useContext, useState } from "react";
 import { UserContext } from "@/context/user-context";
 
 const rewardsList = [
-  { id: 1, title: 'Stellar T-Shirt', description: 'Official Stellar branded t-shirt.', points: 5000, image: 'branded t-shirt' },
-  { id: 2, title: 'Stellar Hoodie', description: 'Comfortable hoodie with the Stellar logo.', points: 8000, image: 'branded hoodie' },
-  { id: 3, title: 'Ledger Nano S', description: 'A hardware wallet for your crypto assets.', points: 15000, image: 'hardware wallet' },
-  { id: 4, title: 'Conference Ticket', description: 'Free ticket to the next Stellar conference.', points: 25000, image: 'conference ticket' },
-  { id: 5, title: 'Stellar Mug', description: 'A mug to enjoy your favorite beverage.', points: 2500, image: 'coffee mug' },
-  { id: 6, title: 'Sticker Pack', description: 'A pack of awesome Stellar-themed stickers.', points: 1000, image: 'cool stickers' },
+  { id: 1, title: 'Stellar T-Shirt', description: 'Official Stellar branded t-shirt.', points: 5000, image: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1287&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'data-ai-hint': 'branded t-shirt' },
+  { id: 2, title: 'Stellar Hoodie', description: 'Comfortable hoodie with the Stellar logo.', points: 8000, image: 'https://images.unsplash.com/photo-1556157382-97eda2d62296?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'data-ai-hint': 'branded hoodie' },
+  { id: 3, title: 'Ledger Nano S', description: 'A hardware wallet for your crypto assets.', points: 15000, image: 'https://images.unsplash.com/photo-1622374895286-305b6cf1b4a3?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'data-ai-hint': 'hardware wallet' },
+  { id: 4, title: 'Conference Ticket', description: 'Free ticket to the next Stellar conference.', points: 25000, image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'data-ai-hint': 'conference ticket' },
+  { id: 5, title: 'Stellar Mug', description: 'A mug to enjoy your favorite beverage.', points: 2500, image: 'https://images.unsplash.com/photo-1510251197878-1e0419385a8a?q=80&w=1287&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'data-ai-hint': 'coffee mug' },
+  { id: 6, title: 'Sticker Pack', description: 'A pack of awesome Stellar-themed stickers.', points: 1000, image: 'https://images.unsplash.com/photo-1582095886221-422a599aa10b?q=80&w=1287&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'data-ai-hint': 'cool stickers' },
 ];
 
 const initialWaysToEarn = [
@@ -150,7 +150,7 @@ export default function RewardsPage() {
                 <Card key={reward.id} className="flex flex-col">
                 <CardHeader className="p-0">
                     <div className="aspect-video relative">
-                        <Image src={`https://source.unsplash.com/random/600x400/?${reward.image.split(' ').join(',')}`} fill alt={reward.title} className="rounded-t-lg object-cover" data-ai-hint={reward.image} />
+                        <Image src={reward.image} fill alt={reward.title} className="rounded-t-lg object-cover" data-ai-hint={reward['data-ai-hint']} />
                     </div>
                     <div className="p-6">
                         <CardTitle>{reward.title}</CardTitle>
