@@ -75,6 +75,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [userNavKey, setUserNavKey] = React.useState(0);
   const [notifications, setNotifications] = React.useState<Notification[]>(initialNotifications);
   const [showConfetti, setShowConfetti] = React.useState(false);
+  const [isPageLoading, setPageLoading] = React.useState(false);
 
   React.useEffect(() => {
     const timer = setTimeout(() => {
@@ -106,6 +107,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       window.removeEventListener('celebrate', handleCelebration);
     };
   }, []);
+
+  React.useEffect(() => {
+    setPageLoading(true);
+    const timer = setTimeout(() => {
+        setPageLoading(false);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [pathname]);
 
   const getPageTitle = () => {
     const currentPath = pathname === '/' ? '/dashboard' : pathname;
@@ -250,7 +259,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               </div>
           </header>
           <main className="flex-1 p-4 md:p-6 lg:p-8 bg-muted/30">
-              {children}
+              {isPageLoading ? (
+                 <div className="h-full w-full flex items-center justify-center">
+                    <div className="animate-pulse">
+                        <AppLogo />
+                    </div>
+                 </div>
+              ) : (
+                children
+              )}
           </main>
         </SidebarInset>
 
