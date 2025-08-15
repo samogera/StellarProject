@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Copy } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { collection, getDocs, writeBatch } from "firebase/firestore";
+import { collection, getDocs, writeBatch, doc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
@@ -40,7 +40,7 @@ const seedReferrals = async () => {
             points: isVerified ? 500 : 0
         };
 
-        const docRef = collection(db, "referrals").doc();
+        const docRef = doc(referralsRef);
         batch.set(docRef, referral);
     }
     await batch.commit();
