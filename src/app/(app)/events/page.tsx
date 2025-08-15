@@ -67,12 +67,16 @@ export default function EventsPage() {
     const fetchProposals = async (name: string) => {
         setLoadingProposals(true);
         try {
-            const q = query(collection(db, "eventProposals"), where("proposerName", "==", name), orderBy("submittedAt", "desc"));
+            const q = query(collection(db, "eventProposals"), where("proposerName", "==", name));
             const querySnapshot = await getDocs(q);
             const proposalsData = querySnapshot.docs.map(doc => ({
                 id: doc.id,
                 ...doc.data()
             } as EventProposal));
+            
+            // Sort client-side
+            proposalsData.sort((a, b) => b.submittedAt.toDate() - a.submittedAt.toDate());
+
             setMyProposals(proposalsData);
         } catch (error) {
             console.error("Error fetching proposals:", error);
