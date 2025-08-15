@@ -1,0 +1,13 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow read and write access to the entire database.
+    // This is not secure for production applications.
+    // You should secure your database before deploying.
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
