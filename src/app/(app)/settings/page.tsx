@@ -97,8 +97,8 @@ export default function SettingsPage() {
                         <CardDescription>Select the types of notifications you want to receive.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        <div className="flex items-center justify-between rounded-lg border p-4">
-                           <Label htmlFor="email-notifications" className="flex flex-col space-y-1">
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between rounded-lg border p-4">
+                           <Label htmlFor="email-notifications" className="flex flex-col space-y-1 mb-2 sm:mb-0">
                                 <span>Email Notifications</span>
                                 <span className="font-normal leading-snug text-muted-foreground">
                                     Receive updates and reminders via email.
@@ -106,8 +106,8 @@ export default function SettingsPage() {
                             </Label>
                             <Switch id="email-notifications" checked={notificationPrefs.email} onCheckedChange={() => handlePreferenceChange('email')} />
                         </div>
-                         <div className="flex items-center justify-between rounded-lg border p-4">
-                            <Label htmlFor="push-notifications" className="flex flex-col space-y-1">
+                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between rounded-lg border p-4">
+                            <Label htmlFor="push-notifications" className="flex flex-col space-y-1 mb-2 sm:mb-0">
                                 <span>Push Notifications</span>
                                 <span className="font-normal leading-snug text-muted-foreground">
                                     Get notified on your mobile device. (Coming Soon)
@@ -115,8 +115,8 @@ export default function SettingsPage() {
                             </Label>
                             <Switch id="push-notifications" checked={notificationPrefs.push} onCheckedChange={() => handlePreferenceChange('push')} disabled />
                         </div>
-                         <div className="flex items-center justify-between rounded-lg border p-4">
-                            <Label htmlFor="in-app-notifications" className="flex flex-col space-y-1">
+                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between rounded-lg border p-4">
+                            <Label htmlFor="in-app-notifications" className="flex flex-col space-y-1 mb-2 sm:mb-0">
                                 <span>In-App Notifications</span>
                                 <span className="font-normal leading-snug text-muted-foreground">
                                    Show notifications within the application.

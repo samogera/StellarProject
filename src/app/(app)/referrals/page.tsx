@@ -104,7 +104,7 @@ export default function ReferralsPage() {
         <p className="text-muted-foreground">Share your unique link to invite new members and earn points.</p>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 grid-cols-1 md:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Your Referral Link</CardTitle>
@@ -146,43 +146,45 @@ export default function ReferralsPage() {
           <CardDescription>Track the status of your invited members.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Date Joined</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Points Earned</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading ? (
-                Array.from({ length: 5 }).map((_, i) => (
-                  <TableRow key={i}>
-                    <TableCell><Skeleton className="h-5 w-24" /></TableCell>
-                    <TableCell><Skeleton className="h-5 w-20" /></TableCell>
-                    <TableCell><Skeleton className="h-5 w-16" /></TableCell>
-                    <TableCell className="text-right"><Skeleton className="h-5 w-12 ml-auto" /></TableCell>
-                  </TableRow>
-                ))
-              ) : referrals.length > 0 ? (
-                referrals.map((referral) => (
-                  <TableRow key={referral.id}>
-                    <TableCell className="font-medium">{referral.name}</TableCell>
-                    <TableCell>{referral.date}</TableCell>
-                    <TableCell>
-                      <Badge variant={referral.status === 'Verified' ? 'outline' : 'secondary'} className={referral.status === 'Verified' ? 'text-green-600 border-green-600' : ''}>{referral.status}</Badge>
-                    </TableCell>
-                    <TableCell className="text-right font-medium">{referral.points}</TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                 <TableRow>
-                    <TableCell colSpan={4} className="text-center h-24">No referrals found.</TableCell>
-                 </TableRow>
-              )}
-            </TableBody>
-          </Table>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Date Joined</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Points Earned</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {loading ? (
+                  Array.from({ length: 5 }).map((_, i) => (
+                    <TableRow key={i}>
+                      <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                      <TableCell><Skeleton className="h-5 w-20" /></TableCell>
+                      <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                      <TableCell className="text-right"><Skeleton className="h-5 w-12 ml-auto" /></TableCell>
+                    </TableRow>
+                  ))
+                ) : referrals.length > 0 ? (
+                  referrals.map((referral) => (
+                    <TableRow key={referral.id}>
+                      <TableCell className="font-medium">{referral.name}</TableCell>
+                      <TableCell>{referral.date}</TableCell>
+                      <TableCell>
+                        <Badge variant={referral.status === 'Verified' ? 'outline' : 'secondary'} className={referral.status === 'Verified' ? 'text-green-600 border-green-600' : ''}>{referral.status}</Badge>
+                      </TableCell>
+                      <TableCell className="text-right font-medium">{referral.points}</TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                   <TableRow>
+                      <TableCell colSpan={4} className="text-center h-24">No referrals found.</TableCell>
+                   </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
     </div>
