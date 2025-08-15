@@ -181,18 +181,18 @@ export default function DashboardPage() {
                 <h2 className="text-2xl font-bold tracking-tight mb-4">Badge Unlocks</h2>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                     {[
-                        { name: 'Community Starter', image: 'community handshake' },
-                        { name: 'First Event', image: 'event launch' },
-                        { name: 'Recruiter', image: 'team growth' },
-                        { name: 'Mentor Star', image: 'galaxy star' },
-                        { name: 'Community Hero', image: 'superhero shield', locked: true },
-                        { name: 'DeFi Expert', image: 'crypto currency', locked: true },
-                        { name: 'Soroban Scholar', image: 'graduation cap', locked: true },
-                        { name: 'Top Ambassador', image: 'gold medal', locked: true },
+                        { name: 'Community Starter', image: 'https://images.unsplash.com/photo-1521669246214-023b2e7b0a34?q=80&w=100&auto=format&fit=crop', 'data-ai-hint': 'community handshake' },
+                        { name: 'First Event', image: 'https://images.unsplash.com/photo-1561489396-888724a1543d?q=80&w=100&auto=format&fit=crop', 'data-ai-hint': 'event launch' },
+                        { name: 'Recruiter', image: 'https://images.unsplash.com/photo-1556742502-ec7c0e9f34b1?q=80&w=100&auto=format&fit=crop', 'data-ai-hint': 'team growth' },
+                        { name: 'Mentor Star', image: 'https://images.unsplash.com/photo-1538323425725-3372f88390b2?q=80&w=100&auto=format&fit=crop', 'data-ai-hint': 'galaxy star' },
+                        { name: 'Community Hero', image: 'https://images.unsplash.com/photo-1608845183492-a890a2d040e3?q=80&w=100&auto=format&fit=crop', 'data-ai-hint': 'superhero shield', locked: true },
+                        { name: 'DeFi Expert', image: 'https://images.unsplash.com/photo-1642137233815-462555513813?q=80&w=100&auto=format&fit=crop', 'data-ai-hint': 'crypto currency', locked: true },
+                        { name: 'Soroban Scholar', image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=100&auto=format&fit=crop', 'data-ai-hint': 'graduation cap', locked: true },
+                        { name: 'Top Ambassador', image: 'https://images.unsplash.com/photo-1572415494245-87c711586526?q=80&w=100&auto=format&fit=crop', 'data-ai-hint': 'gold medal', locked: true },
                     ].map((badge) => (
                         <div key={badge.name} className="flex flex-col items-center gap-2 text-center group">
                             <div className={`relative rounded-full bg-muted p-2 border-4 ${badge.locked ? 'border-dashed border-muted-foreground/50' : 'border-accent group-hover:animate-pulse'}`}>
-                                <Image src={`https://source.unsplash.com/random/100x100/?${badge.image.split(' ').join(',')}`} width={80} height={80} alt={badge.name} className={`rounded-full transition-all group-hover:scale-105 ${badge.locked ? 'opacity-50 grayscale' : ''}`} data-ai-hint={badge.image} />
+                                <Image src={badge.image} width={80} height={80} alt={badge.name} className={`rounded-full transition-all group-hover:scale-105 ${badge.locked ? 'opacity-50 grayscale' : ''}`} data-ai-hint={badge['data-ai-hint']} />
                                  {badge.locked && (
                                     <div className="absolute inset-0 bg-background/60 rounded-full flex items-center justify-center">
                                         <Lock className="w-8 h-8 text-muted-foreground" />
